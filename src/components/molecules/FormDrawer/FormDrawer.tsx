@@ -66,7 +66,7 @@ export function FormDrawer({
             : "pointer-events-none invisible translate-x-full md:translate-x-0 md:scale-95 md:opacity-0"
         }`}
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-light px-5 py-4 sm:px-6">
+        <div className="modal-header">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               {icon}
@@ -86,7 +86,7 @@ export function FormDrawer({
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="-me-1.5 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-steel transition-colors hover:bg-ice hover:text-deep"
+            className="modal-close"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

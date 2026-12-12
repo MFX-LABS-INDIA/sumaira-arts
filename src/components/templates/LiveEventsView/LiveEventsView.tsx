@@ -252,15 +252,15 @@ export function LiveEventsView() {
           data-lenis-prevent
           aria-label={activeImage.title}
           onClick={() => setActiveImage(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep/80 p-3 sm:p-6 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep/45 p-3 sm:p-6 backdrop-blur-xs animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="custom-scrollbar relative my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto rounded-card border border-light bg-white shadow-artwork animate-modal-pop will-change-transform"
+            className="relative my-auto flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-card border border-light bg-white animate-modal-pop will-change-transform"
           >
             {/* Sticky Header with Category Badge and Close Button */}
-            <div className="sticky top-0 z-40 flex items-center justify-between border-b border-light/60 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6 sm:py-3.5">
+            <div className="modal-header">
               <span className="rounded-full bg-ice px-3 py-1 text-micro font-semibold uppercase tracking-caps text-brand">
                 {activeImage.eyebrow}
               </span>
@@ -268,14 +268,14 @@ export function LiveEventsView() {
                 type="button"
                 onClick={() => setActiveImage(null)}
                 aria-label="Close image preview"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-light bg-white text-deep transition-all duration-200 hover:border-steel/30 hover:bg-ice hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                className="modal-close"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body: Full Image & Title Only */}
-            <div className="p-4 sm:p-6">
+            <div className="subtle-scrollbar min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6">
               <div className="relative aspect-[16/10] sm:aspect-[4/3] max-h-[68vh] w-full overflow-hidden rounded-control bg-ice shadow-xs">
                 <SkeletonImage
                   src={activeImage.image}

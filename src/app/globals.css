@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@utility modal-header {
+  @apply flex shrink-0 items-center justify-between gap-3 border-b border-light bg-white px-5 py-4 text-deep sm:px-6;
+}
+
+@utility modal-close {
+  @apply flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-steel transition-colors hover:bg-ice hover:text-deep focus-visible:outline-2 focus-visible:outline-brand;
+}
+
 /*
  * Sumaira Arts design tokens.
  * `static` keeps every variable in the CSS output, because the SVG artwork

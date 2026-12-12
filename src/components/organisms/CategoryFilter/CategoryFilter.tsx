@@ -117,12 +117,12 @@ export const CategoryFilter = memo<CategoryFilterProps>(
               />
 
               <div className="relative z-10 w-full max-w-md bg-white rounded-t-card sm:rounded-card shadow-raised overflow-hidden">
-                <div className="flex items-center justify-between px-5 py-4 border-b border-light">
+                <div className="modal-header">
                   <h3 className="font-serif text-lg font-light text-deep">Filter by Category</h3>
                   <button
                     onClick={handleModalClose}
                     aria-label="Close category filter"
-                    className="text-steel hover:text-deep transition-colors p-1"
+                    className="modal-close"
                   >
                     <X className="w-5 h-5" aria-hidden="true" />
                   </button>

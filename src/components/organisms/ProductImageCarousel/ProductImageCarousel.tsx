@@ -172,18 +172,18 @@ export function ProductImageCarousel({
           onClick={() => setIsLightboxOpen(false)}
         >
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-6 py-4 text-white">
+          <div className="modal-header">
             <div className="flex items-center gap-3">
               <span className="font-mono text-sm">
                 {currentIndex + 1} / {validImages.length}
               </span>
-              <span className="text-white/40">|</span>
+              <span className="text-steel">|</span>
               <span className="font-serif text-base truncate max-w-sm">{productName}</span>
             </div>
             <button
               type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+              className="modal-close"
               aria-label="Close lightbox"
             >
               <X className="h-6 w-6" />

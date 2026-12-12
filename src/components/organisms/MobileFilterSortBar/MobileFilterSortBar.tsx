@@ -116,14 +116,14 @@ export const MobileFilterSortBar = memo<MobileFilterSortBarProps>(
 
             <div className="relative z-10 w-full bg-white rounded-t-card shadow-raised max-h-[85vh] overflow-hidden flex flex-col animate-in slide-in-from-bottom duration-300">
               {/* Sheet Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-light">
+              <div className="modal-header">
                 <h3 className="font-serif text-lg font-light text-deep">
                   {activeSheet === "sort" ? "Sort Artworks" : "Filter by Category"}
                 </h3>
                 <button
                   type="button"
                   onClick={closeSheet}
-                  className="p-1.5 text-steel hover:text-deep bg-ice rounded-full"
+                  className="modal-close"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />
