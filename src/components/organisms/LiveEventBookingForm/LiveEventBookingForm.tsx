@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
 import { FormSecurityFields } from "@/components/atoms/FormSecurityFields";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
@@ -124,19 +124,21 @@ export function LiveEventBookingForm({
         <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-steel sm:text-sm">
           {formState.message}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mx-auto mt-6 grid w-full max-w-md grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => setResetKey((k) => k + 1)}
-            className="cursor-pointer rounded-control border border-light bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-caps text-brand transition-colors hover:border-brand hover:bg-ice"
+            className="group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-control border border-light bg-white px-4 text-[11px] font-semibold uppercase tracking-caps text-brand shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-ice hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
           >
-            Submit Another Request
+            <RotateCcw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-180" />
+            Submit Another
           </button>
           <Link
             href="/products"
-            className="rounded-control bg-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-caps text-white transition-colors hover:bg-deep"
+            className="group inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-control bg-brand px-4 text-[11px] font-semibold uppercase tracking-caps text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-deep hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
           >
             Browse Artworks
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>
