@@ -102,16 +102,3 @@ export function validateSafeEmail(raw: string): { ok: true; value: string } | { 
 export function sanitizeEmailHeader(value: string, maxLength = 180): string {
   return value.replace(HEADER_BREAK_CHARS, " ").trim().slice(0, maxLength);
 }
-
-/**
- * Ensures text written to Google Sheets cannot act as a spreadsheet/CSV formula
- * (=, +, -, @, Tab, CR) if the sheet is later exported to CSV or Excel.
- * Preserves valid international E.164 phone numbers (+971501234567).
- */
-export function sanitizeSheetText(value: string): string {
-  const withoutControls = value.replace(CONTROL_CHARS, " ").trim();
-  if (/^\+\d{7,15}$/.test(withoutControls)) {
-    return withoutControls;
-  }
-  return withoutControls.replace(/^[=+\-@]+/, "").trim();
-}

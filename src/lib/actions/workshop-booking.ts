@@ -15,7 +15,6 @@ import {
 import { checkSubmissionRateLimit, getTrustedClientIp } from "@/lib/security/rate-limit";
 import { validateSafeEmail, validateSafeName } from "@/lib/security/sanitize";
 import { emailService } from "@/services/email";
-import { sheetsService } from "@/services/sheets";
 import {
   WORKSHOP_SESSION_MODES,
   type WorkshopBooking,
@@ -135,12 +134,9 @@ export async function submitWorkshopBooking(
       workshopFormat,
     };
 
-    const [sheetSaved, emailSent] = await Promise.all([
-      sheetsService.saveWorkshopBooking(booking),
-      emailService.sendWorkshopBooking(booking),
-    ]);
+    const emailSent = await emailService.sendWorkshopBooking(booking);
 
-    if (!sheetSaved && !emailSent) {
+    if (!emailSent) {
       return { status: "error", message: deliveryErrorMessage };
     }
 

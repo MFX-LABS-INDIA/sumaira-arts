@@ -39,7 +39,6 @@ interface BrandEmailLayoutOptions {
   detailRows: Array<[string, string]>;
   middleHtml?: string;
   callout?: CalloutBlock;
-  sheetTabName: string;
   replyToEmail?: string;
   nextStepsHtml?: string;
   primaryLink?: { label: string; href: string };
@@ -123,7 +122,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
   const {
     preheader, eyebrow, heading, subheading, audience, greetingName, introHtml,
     metrics = [], sectionTitle, detailRows, middleHtml = "", callout,
-    sheetTabName, replyToEmail, nextStepsHtml, primaryLink,
+    replyToEmail, nextStepsHtml, primaryLink,
   } = options;
   const isAdmin = audience === "admin";
   const greetingLine = isAdmin
@@ -244,7 +243,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
             </tr>
             <tr>
               <td class="email-pad-x" style="padding: 0 40px 30px;">
-                ${isAdmin ? `<p style="margin: 0; color: #3d5a80; font-size: 12px; line-height: 20px;">Studio reference &middot; Google Sheets / ${escapeHtml(sheetTabName)}</p>` : `
+                ${isAdmin ? `<p style="margin: 0; color: #3d5a80; font-size: 12px; line-height: 20px;">Studio notification &middot; Sumaira Arts Website</p>` : `
                 <p style="margin: 0; color: #3d5a80; font-size: 14px; line-height: 23px;">With appreciation,</p>
                 <p style="margin: 4px 0 0; color: #1b3a6b; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 28px;">Sumaira Arts Studio</p>`}
               </td>
@@ -305,7 +304,6 @@ export const getOrderPlainText = (order: Order): string => {
     itemsText,
     "",
     `Request Total: ${formatCurrency(order.total)}`,
-    "Google Sheet Tab: Orders",
   ].join("\n");
 };
 
@@ -397,7 +395,6 @@ export const getOrderEmailTemplate = (
       ],
     ],
     middleHtml: itemsTableHtml,
-    sheetTabName: "Orders",
     replyToEmail: order.email,
     nextStepsHtml:
       "Your submission is a reservation enquiry — no payment has been charged yet. We will reach out shortly to confirm artwork availability, shipping timeline, and payment details.",
@@ -414,7 +411,6 @@ export const getEventBookingPlainText = (booking: EventBooking): string => {
     `${booking.categoryTitle} Booking Request (${booking.bookingId})`,
     "",
     `Submitted At: ${formatDubaiDateTime(booking.submittedAt)} (Dubai)`,
-    `Google Sheet Tab: Live Events`,
     "",
     `Full Name: ${booking.name}`,
     `Email: ${booking.email}`,
@@ -458,7 +454,6 @@ export const getEventBookingEmailTemplate = (
         `<a href="tel:${escapeHtml(booking.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(booking.phoneNumber)}</a>`,
       ],
     ],
-    sheetTabName: "Live Events",
     replyToEmail: booking.email,
     nextStepsHtml:
       "Sumaira's live events team will contact you within 24 hours to confirm availability, setup timing, and any custom event requirements.",
@@ -475,7 +470,6 @@ export const getWorkshopBookingPlainText = (booking: WorkshopBooking): string =>
     `Calligraphy Workshop Booking Request (${booking.bookingId})`,
     "",
     `Submitted At: ${formatDubaiDateTime(booking.submittedAt)} (Dubai)`,
-    `Google Sheet Tab: Book Workshops`,
     "",
     `Full Name: ${booking.name}`,
     `Email: ${booking.email}`,
@@ -518,7 +512,6 @@ export const getWorkshopBookingEmailTemplate = (
         `<a href="tel:${escapeHtml(booking.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(booking.phoneNumber)}</a>`,
       ],
     ],
-    sheetTabName: "Book Workshops",
     replyToEmail: booking.email,
     nextStepsHtml:
       "All traditional qalam pens, calligraphic inks, and canvases are prepared by our studio for in-person UAE sessions (or a curated supply list for online cohorts). We'll reply shortly to finalize your date.",
@@ -538,7 +531,6 @@ export const getEnquiryPlainText = (enquiry: Enquiry): string =>
     `Name: ${enquiry.name}`,
     `Email: ${enquiry.email}`,
     `Mobile Number: ${enquiry.phoneNumber}`,
-    "Google Sheet Tab: Contact Us",
   ].join("\n");
 
 export const getEnquiryEmailTemplate = (
@@ -577,7 +569,6 @@ export const getEnquiryEmailTemplate = (
         `<a href="tel:${escapeHtml(enquiry.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(enquiry.phoneNumber)}</a>`,
       ],
     ],
-    sheetTabName: "Contact Us",
     replyToEmail: enquiry.email,
     nextStepsHtml:
       "Whether you're commissioning a bespoke calligraphy canvas or planning a private gathering, Sumaira or a studio coordinator will follow up with you shortly.",

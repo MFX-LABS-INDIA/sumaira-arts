@@ -14,7 +14,6 @@ import {
 import { checkSubmissionRateLimit, getTrustedClientIp } from "@/lib/security/rate-limit";
 import { validateSafeEmail, validateSafeName } from "@/lib/security/sanitize";
 import { emailService } from "@/services/email";
-import { sheetsService } from "@/services/sheets";
 import type { Enquiry } from "@/types/enquiry";
 
 const deliveryErrorMessage =
@@ -109,12 +108,9 @@ export async function submitEnquiry(
       email: emailCheck.value,
       phoneNumber: parsedPhone.number,
     };
-    const [emailSent, savedToSheet] = await Promise.all([
-      emailService.sendEnquiry(enquiry),
-      sheetsService.saveEnquiry(enquiry),
-    ]);
+    const emailSent = await emailService.sendEnquiry(enquiry);
 
-    if (!emailSent || !savedToSheet) {
+    if (!emailSent) {
       return { status: "error", message: deliveryErrorMessage };
     }
 

@@ -32,7 +32,7 @@ interface TokenPayload {
 
 /**
  * Derives a deterministic server-only HMAC secret across serverless instances
- * without requiring manual config if SMTP or Google Sheets secrets already exist.
+ * without requiring manual config if SMTP secrets already exist.
  */
 function getHmacSecret(): string {
   const explicit =
@@ -44,9 +44,7 @@ function getHmacSecret(): string {
   const material = [
     process.env.SMTP_PASS,
     process.env.SMTP_USER,
-    process.env.GOOGLE_SHEETS_PRIVATE_KEY,
-    process.env.GOOGLE_SHEETS_CREDENTIALS,
-    process.env.GOOGLE_SHEETS_ID,
+    process.env.ENQUIRY_ADMIN_EMAIL,
     "sumaira-arts-hmac-guard-v1",
   ]
     .filter(Boolean)

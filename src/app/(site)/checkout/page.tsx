@@ -101,20 +101,13 @@ export default function CheckoutPage() {
     });
 
     try {
-      const [emailResponse, sheetResponse] = await Promise.all([
-        fetch("/api/orders/send-emails", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: requestBody,
-        }),
-        fetch("/api/orders/save-to-sheets", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: requestBody,
-        }),
-      ]);
+      const emailResponse = await fetch("/api/orders/send-emails", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody,
+      });
 
-      if (!emailResponse.ok || !sheetResponse.ok) {
+      if (!emailResponse.ok) {
         setSubmissionError(
           "We couldn’t complete your request. Please contact the studio before trying again."
         );

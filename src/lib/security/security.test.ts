@@ -9,7 +9,7 @@ import {
   verifySameOriginBrowserRequest,
 } from "./form-guard";
 import { checkSubmissionRateLimit, resetRateLimitBuckets } from "./rate-limit";
-import { sanitizeEmailHeader, sanitizeSheetText, validateSafeEmail, validateSafeName } from "./sanitize";
+import { sanitizeEmailHeader, validateSafeEmail, validateSafeName } from "./sanitize";
 
 describe("Form Security & Anti-Bot Guards", () => {
   beforeEach(() => {
@@ -112,10 +112,6 @@ describe("Form Security & Anti-Bot Guards", () => {
     expect(sanitizeEmailHeader("Order\r\nBcc: test@example.com")).toBe(
       "Order Bcc: test@example.com",
     );
-    expect(sanitizeSheetText("=IMPORTXML('https://evil.example')")).toBe(
-      "IMPORTXML('https://evil.example')",
-    );
-    expect(sanitizeSheetText("+971501234567")).toBe("+971501234567");
   });
 
   it("enforces per-IP and per-email rate limits against distributed email bombing", () => {

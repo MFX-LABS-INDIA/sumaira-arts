@@ -5,8 +5,6 @@ export type EventCategoryId =
   | "live-sketching-station"
   | "other";
 
-export const LIVE_EVENTS_SHEET_TAB = "Live Events";
-
 export interface EventCategoryOption {
   id: EventCategoryId;
   title: string;
@@ -61,7 +59,6 @@ export type EventBooking = {
   submittedAt: string;
   categoryId: EventCategoryId;
   categoryTitle: string;
-  sheetTabName: string;
   name: string;
   email: string;
   phoneNumber: string;

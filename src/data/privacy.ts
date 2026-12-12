@@ -18,14 +18,14 @@ export const privacyPolicy = {
     {
       title: "Where your information goes",
       paragraphs: [
-        "Enquiries are sent to the studio email account configured for this website and saved in the enquiries tab of its configured Google Sheets document. Email and spreadsheet providers process the information to deliver and store it.",
-        "Access is governed by the permissions set for the studio email account and spreadsheet.",
+        "Enquiries are sent directly to the studio email account configured for this website. Our email provider processes the information solely to deliver and store your message.",
+        "Access is governed by the security permissions set for the studio email account.",
       ],
     },
     {
       title: "Retention and your requests",
       paragraphs: [
-        "The website does not apply an automatic deletion schedule. Enquiries remain in the studio email account and spreadsheet until they are manually removed.",
+        "The website does not apply an automatic deletion schedule. Enquiries remain in the studio email account until they are manually removed.",
         "To request access to, correction of, or deletion of your enquiry, email the studio using the address below.",
       ],
     },

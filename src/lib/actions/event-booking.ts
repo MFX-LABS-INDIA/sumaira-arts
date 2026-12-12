@@ -15,11 +15,9 @@ import {
 import { checkSubmissionRateLimit, getTrustedClientIp } from "@/lib/security/rate-limit";
 import { validateSafeEmail, validateSafeName } from "@/lib/security/sanitize";
 import { emailService } from "@/services/email";
-import { sheetsService } from "@/services/sheets";
 import {
   EVENT_CATEGORY_OPTIONS,
   getEventCategoryOption,
-  LIVE_EVENTS_SHEET_TAB,
   type EventBooking,
   type EventCategoryId,
 } from "@/types/event-booking";
@@ -135,18 +133,14 @@ export async function submitEventBooking(
       submittedAt: new Date().toISOString(),
       categoryId: categoryRaw,
       categoryTitle: categoryOption.title,
-      sheetTabName: LIVE_EVENTS_SHEET_TAB,
       name: nameCheck.value,
       email: emailCheck.value,
       phoneNumber: parsedPhone.number,
     };
 
-    const [sheetSaved, emailSent] = await Promise.all([
-      sheetsService.saveEventBooking(booking),
-      emailService.sendEventBooking(booking),
-    ]);
+    const emailSent = await emailService.sendEventBooking(booking);
 
-    if (!sheetSaved && !emailSent) {
+    if (!emailSent) {
       return { status: "error", message: deliveryErrorMessage };
     }
 
