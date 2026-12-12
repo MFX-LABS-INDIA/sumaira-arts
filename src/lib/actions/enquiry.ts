@@ -88,6 +88,7 @@ export async function submitEnquiry(
         scope: "enquiry",
         ip: clientIp,
         email: emailCheck.value,
+        phone: parsedPhone.number,
       })
     ) {
       return {

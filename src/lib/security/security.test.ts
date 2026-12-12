@@ -130,6 +130,52 @@ describe("Form Security & Anti-Bot Guards", () => {
     ).toBe(true);
   });
 
+  it("blocks rapid burst submissions, per-phone spam rotation, and duplicate fingerprints", () => {
+    // 1. Rapid consecutive submission from same IP on same form is immediately blocked (15s burst cooldown)
+    expect(
+      checkSubmissionRateLimit({
+        scope: "event-booking",
+        ip: "203.0.113.10",
+        email: "first@example.com",
+        phone: "+971501111111",
+      }),
+    ).toBe(false);
+    expect(
+      checkSubmissionRateLimit({
+        scope: "event-booking",
+        ip: "203.0.113.10",
+        email: "second@example.com",
+        phone: "+971502222222",
+      }),
+    ).toBe(true);
+
+    // 2. Rotating fake emails + IPs with the exact same phone number hits per-phone cooldown on 4th attempt
+    expect(
+      checkSubmissionRateLimit({ scope: "enquiry", ip: "203.0.113.21", email: "a@example.com", phone: "+971509998888" }),
+    ).toBe(false);
+    expect(
+      checkSubmissionRateLimit({ scope: "enquiry", ip: "203.0.113.22", email: "b@example.com", phone: "+971509998888" }),
+    ).toBe(false);
+    expect(
+      checkSubmissionRateLimit({ scope: "enquiry", ip: "203.0.113.23", email: "c@example.com", phone: "+971509998888" }),
+    ).toBe(false);
+    expect(
+      checkSubmissionRateLimit({ scope: "enquiry", ip: "203.0.113.24", email: "d@example.com", phone: "+971509998888" }),
+    ).toBe(true);
+
+    // 3. Token-issue endpoint with skipBurstCheck allows multiple rapid form token fetches up to maxPerScope
+    for (let i = 0; i < 5; i += 1) {
+      expect(
+        checkSubmissionRateLimit({
+          scope: "token-issue",
+          ip: "203.0.113.50",
+          maxPerScope: 60,
+          skipBurstCheck: true,
+        }),
+      ).toBe(false);
+    }
+  });
+
   it("prevents client-side price tampering by enforcing authoritative catalogue prices", () => {
     const sample = allProducts.find((item) => item.inStock && item.priceUSD > 10);
     expect(sample).toBeDefined();

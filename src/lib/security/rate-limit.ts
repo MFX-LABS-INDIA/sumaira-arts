@@ -1,8 +1,11 @@
 /**
- * Multi-dimensional rate limiter protecting forms and API routes:
- * 1. Per-IP per-scope window (e.g. max 4 submissions / 15 min on a form)
- * 2. Per-IP global cross-form burst cap (max 8 total submissions / 15 min across the whole site)
- * 3. Per-recipient email cooldown (max 3 submissions / 30 min to prevent distributed email bombing)
+ * Multi-dimensional rate limiter & anti-burst guard protecting forms and API routes:
+ * 1. Rapid Burst Cooldown (max 1 submission per 15s per IP per form)
+ * 2. Per-IP per-scope window (max 4 submissions / 15 min on a form)
+ * 3. Per-IP global cross-form burst cap (max 8 total submissions / 15 min across the whole site)
+ * 4. Per-recipient email cooldown (max 3 submissions / 30 min against distributed email bombing)
+ * 5. Per-phone-number cooldown (max 3 submissions / 30 min against disposable-email spam rotation)
+ * 6. Identical submission fingerprint lock (max 1 same scope+email+phone per 60s against double-submit/spam)
  */
 
 interface BucketEntry {
@@ -13,14 +16,17 @@ interface BucketEntry {
 const MAX_TRACKED_KEYS = 8000;
 const buckets = new Map<string, BucketEntry>();
 
+const DEFAULT_BURST_COOLDOWN_MS = 15 * 1000;
+const DUPLICATE_FINGERPRINT_WINDOW_MS = 60 * 1000;
+
 const DEFAULT_SCOPE_WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_SCOPE_MAX = 4;
 
 const GLOBAL_WINDOW_MS = 15 * 60 * 1000;
 const GLOBAL_MAX = 8;
 
-const EMAIL_WINDOW_MS = 30 * 60 * 1000;
-const EMAIL_MAX = 3;
+const CONTACT_WINDOW_MS = 30 * 60 * 1000;
+const CONTACT_MAX = 3;
 
 function consumeBucket(key: string, max: number, windowMs: number, now: number): boolean {
   if (buckets.size >= MAX_TRACKED_KEYS) {
@@ -68,34 +74,72 @@ export interface RateLimitCheckOptions {
   scope: string;
   ip: string;
   email?: string;
+  phone?: string;
   maxPerScope?: number;
   windowMs?: number;
+  burstCooldownMs?: number;
+  skipBurstCheck?: boolean;
 }
 
 /**
- * Returns `true` if the submission should be blocked due to rate limiting.
+ * Returns `true` if the submission should be blocked due to rate limiting or rapid spam bursting.
  */
 export function checkSubmissionRateLimit({
   scope,
   ip,
   email,
+  phone,
   maxPerScope = DEFAULT_SCOPE_MAX,
   windowMs = DEFAULT_SCOPE_WINDOW_MS,
+  burstCooldownMs = DEFAULT_BURST_COOLDOWN_MS,
+  skipBurstCheck = false,
 }: RateLimitCheckOptions): boolean {
   const now = Date.now();
   const normalizedIp = ip || "unknown";
 
+  // 1. Rapid burst cooldown per IP per form (blocks rapid automated double-posts)
+  if (!skipBurstCheck && burstCooldownMs > 0) {
+    if (consumeBucket(`burst:${scope}:${normalizedIp}`, 1, burstCooldownMs, now)) {
+      return true;
+    }
+  }
+
+  // 2. Per-IP per-form sliding window
   if (consumeBucket(`scope:${scope}:${normalizedIp}`, maxPerScope, windowMs, now)) {
     return true;
   }
 
-  if (consumeBucket(`global:${normalizedIp}`, GLOBAL_MAX, GLOBAL_WINDOW_MS, now)) {
+  // 3. Global cross-site IP burst cap (skipped for read-only token-issue calls)
+  if (!skipBurstCheck && consumeBucket(`global:${normalizedIp}`, GLOBAL_MAX, GLOBAL_WINDOW_MS, now)) {
     return true;
   }
 
-  if (email) {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (consumeBucket(`email:${normalizedEmail}`, EMAIL_MAX, EMAIL_WINDOW_MS, now)) {
+  // 4. Per-recipient email cooldown
+  const normalizedEmail = email?.trim().toLowerCase();
+  if (normalizedEmail) {
+    if (consumeBucket(`email:${normalizedEmail}`, CONTACT_MAX, CONTACT_WINDOW_MS, now)) {
+      return true;
+    }
+  }
+
+  // 5. Per-phone-number cooldown (blocks attackers rotating emails with the same phone)
+  const normalizedPhone = phone?.replace(/\D/g, "");
+  if (normalizedPhone && normalizedPhone.length >= 6) {
+    if (consumeBucket(`phone:${normalizedPhone}`, CONTACT_MAX, CONTACT_WINDOW_MS, now)) {
+      return true;
+    }
+  }
+
+  // 6. Duplicate submission fingerprint lock (prevents double-click / replay bursts within 60s)
+  if (normalizedEmail && normalizedPhone) {
+    if (
+      consumeBucket(
+        `dup:${scope}:${normalizedEmail}:${normalizedPhone}`,
+        1,
+        DUPLICATE_FINGERPRINT_WINDOW_MS,
+        now,
+      )
+    ) {
       return true;
     }
   }

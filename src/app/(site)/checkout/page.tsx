@@ -14,6 +14,11 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearCart } from "@/store/cartSlice";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { formatPrice } from "@/lib/format";
+import {
+  formatReferenceId,
+  nextClientSequence,
+  syncClientSequence,
+} from "@/lib/reference-id";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import type { Order } from "@/types/store";
@@ -76,10 +81,8 @@ export default function CheckoutPage() {
 
     const parsedPhone = parsePhoneNumberFromString(phone.trim(), country.code);
     const fullPhone = parsedPhone?.number ?? `+${country.dialCode} ${phone.trim()}`;
-    const namePrefix = name.trim().replace(/[^\p{L}]/gu, "").slice(0, 4).toUpperCase();
-    const phoneSuffix = fullPhone.replace(/\D/g, "").slice(-4);
-    const uniqueSuffix = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
-    const orderId = `${namePrefix || "NAME"}${phoneSuffix}-${uniqueSuffix}`;
+    const seq = nextClientSequence("ORD");
+    const orderId = formatReferenceId(name.trim(), fullPhone, "ORD", seq);
 
     const orderData: Order = {
       id: orderId,
@@ -96,6 +99,7 @@ export default function CheckoutPage() {
 
     const requestBody = JSON.stringify({
       order: orderData,
+      clientSeq: seq,
       guardToken,
       honeypots,
     });
@@ -114,16 +118,30 @@ export default function CheckoutPage() {
         return;
       }
 
+      const responseData = (await emailResponse.json().catch(() => ({}))) as {
+        orderId?: string;
+        sequence?: number;
+      };
+      if (typeof responseData.sequence === "number") {
+        syncClientSequence("ORD", responseData.sequence);
+      }
+      const finalOrder: Order = {
+        ...orderData,
+        id: typeof responseData.orderId === "string" && responseData.orderId
+          ? responseData.orderId
+          : orderId,
+      };
+
       try {
         const storedOrders = localStorage.getItem("sumaira-arts-orders");
         const existing = storedOrders ? JSON.parse(storedOrders) : [];
-        localStorage.setItem("sumaira-arts-orders", JSON.stringify([orderData, ...existing]));
+        localStorage.setItem("sumaira-arts-orders", JSON.stringify([finalOrder, ...existing]));
         window.dispatchEvent(new Event("sumaira-orders-updated"));
       } catch (error) {
         console.warn("Could not cache order history in this browser.", error);
       }
 
-      setOrderSuccess(orderData);
+      setOrderSuccess(finalOrder);
       dispatch(clearCart());
     } catch (err) {
       console.error("Order submission error:", err);

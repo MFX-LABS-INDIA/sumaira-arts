@@ -11,6 +11,12 @@ import type { Order } from "@/types/store";
 
 const emptySubscribe = () => () => {};
 
+function formatOrderDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+}
+
 function readStoredOrders(): Order[] {
   try {
     const stored = localStorage.getItem("sumaira-arts-orders");
@@ -88,7 +94,7 @@ export default function MyOrdersPage() {
                     <span className="font-mono text-xs font-bold text-brand">Order ID: {order.id}</span>
                     <p className="text-xs text-steel mt-0.5 flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5" />
-                      <span>{new Date(order.orderDate).toLocaleDateString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
+                      <span>{formatOrderDate(order.orderDate)}</span>
                     </p>
                   </div>
 
@@ -109,7 +115,7 @@ export default function MyOrdersPage() {
 
                 {/* Items */}
                 <div className="mt-4 divide-y divide-light/50">
-                  {order.items.map((item) => (
+                  {(order.items ?? []).map((item) => (
                     <div key={item.id} className="py-3 flex items-center gap-4">
                       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-control bg-ice border border-light">
                         <SkeletonImage src={item.image} alt={item.title} fill sizes="64px" className="object-cover" />

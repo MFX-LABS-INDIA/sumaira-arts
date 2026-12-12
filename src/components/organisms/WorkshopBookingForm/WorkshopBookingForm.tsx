@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, CheckCircle2, Sparkles } from "lucide-react";
@@ -9,6 +9,7 @@ import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import { submitWorkshopBooking } from "@/lib/actions/workshop-booking";
 import { idleForm } from "@/lib/forms";
+import { nextClientSequence } from "@/lib/reference-id";
 import {
   WORKSHOP_SESSION_MODE_CARDS,
   type WorkshopSessionMode,
@@ -114,6 +115,7 @@ export function WorkshopBookingForm({
   );
   const [sessionError, setSessionError] = useState("");
   const [resetKey, setResetKey] = useState(0);
+  const clientSeqRef = useRef<HTMLInputElement>(null);
 
   if (formState.status === "success") {
     return (
@@ -154,12 +156,17 @@ export function WorkshopBookingForm({
         if (!session) {
           event.preventDefault();
           setSessionError("Please select a workshop session.");
+          return;
+        }
+        if (clientSeqRef.current) {
+          clientSeqRef.current.value = String(nextClientSequence("WRK"));
         }
       }}
       className="relative flex flex-col"
       noValidate={false}
     >
       <FormSecurityFields scope="workshop" />
+      <input ref={clientSeqRef} type="hidden" name="_clientSeq" defaultValue="" />
 
       <div className="space-y-4">
         {/* Name */}

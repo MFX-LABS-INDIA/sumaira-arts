@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, CheckCircle2, Sparkles } from "lucide-react";
@@ -9,6 +9,7 @@ import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import { submitEventBooking } from "@/lib/actions/event-booking";
 import { idleForm } from "@/lib/forms";
+import { nextClientSequence } from "@/lib/reference-id";
 import {
   EVENT_CATEGORY_OPTIONS,
   type EventCategoryId,
@@ -109,6 +110,7 @@ export function LiveEventBookingForm({
   const [category, setCategory] = useState<EventCategoryId | "">(initialCategory);
   const [categoryError, setCategoryError] = useState("");
   const [resetKey, setResetKey] = useState(0);
+  const clientSeqRef = useRef<HTMLInputElement>(null);
 
   if (formState.status === "success") {
     return (
@@ -149,12 +151,17 @@ export function LiveEventBookingForm({
         if (!category) {
           event.preventDefault();
           setCategoryError("Please select an event category.");
+          return;
+        }
+        if (clientSeqRef.current) {
+          clientSeqRef.current.value = String(nextClientSequence("LVE"));
         }
       }}
       className="relative flex flex-col"
       noValidate={false}
     >
       <FormSecurityFields scope="event" />
+      <input ref={clientSeqRef} type="hidden" name="_clientSeq" defaultValue="" />
 
       <div className="space-y-4">
         {/* Name */}

@@ -13,6 +13,8 @@ const SITE_URL = (
   "https://sumaira-arts.vercel.app"
 ).replace(/\/+$/, "");
 const BRAND_LOGO_URL = `${SITE_URL}/assets/brand/logo.png`;
+const EMAIL_FONT_FAMILY =
+  "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif";
 
 type EmailAudience = "admin" | "client";
 
@@ -144,8 +146,14 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
     <meta name="color-scheme" content="light">
     <meta name="supported-color-schemes" content="light">
     <title>${escapeHtml(heading)} | Sumaira Arts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+    <!--[if mso]><style>body, table, td, th, h1, h2, p, a, div, span { font-family: Arial, Helvetica, sans-serif !important; }</style><![endif]-->
     <style>
+      @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+      body, table, td, th, a, h1, h2, p, div, span { font-family: ${EMAIL_FONT_FAMILY}; }
       body, table, td, th, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
       table, td, th { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
       table { border-spacing: 0; }
@@ -173,7 +181,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
       }
     </style>
   </head>
-  <body style="margin: 0; padding: 0; width: 100%; background: #ebf1f7; color: #0d182a; font-family: Arial, Helvetica, sans-serif;">
+  <body style="margin: 0; padding: 0; width: 100%; background: #ebf1f7; color: #0d182a; font-family: ${EMAIL_FONT_FAMILY};">
     <div aria-hidden="true" style="display: none; font-size: 1px; line-height: 1px; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; mso-hide: all;">${escapeHtml(preheader)}</div>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ebf1f7">
       <tr>
@@ -199,7 +207,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
             <tr>
               <td bgcolor="#1b3a6b" class="email-pad-x email-hero" style="padding: 34px 40px 36px; background: #1b3a6b;">
                 <p style="margin: 0 0 14px; color: #e4cfa8; font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;">${escapeHtml(eyebrow)}</p>
-                <h1 class="email-title" style="margin: 0; color: #ffffff; font-family: Georgia, 'Times New Roman', serif; font-size: 36px; line-height: 43px; font-weight: 400; word-wrap: break-word; overflow-wrap: anywhere;">${escapeHtml(heading)}</h1>
+                <h1 class="email-title" style="margin: 0; color: #ffffff; font-family: ${EMAIL_FONT_FAMILY}; font-size: 36px; line-height: 43px; font-weight: 400; word-wrap: break-word; overflow-wrap: anywhere;">${escapeHtml(heading)}</h1>
                 <p style="margin: 16px 0 0; color: #dce5ef; font-size: 14px; line-height: 22px; word-wrap: break-word; overflow-wrap: anywhere;">${escapeHtml(subheading)}</p>
               </td>
             </tr>
@@ -245,7 +253,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
               <td class="email-pad-x" style="padding: 0 40px 30px;">
                 ${isAdmin ? `<p style="margin: 0; color: #3d5a80; font-size: 12px; line-height: 20px;">Studio notification &middot; Sumaira Arts Website</p>` : `
                 <p style="margin: 0; color: #3d5a80; font-size: 14px; line-height: 23px;">With appreciation,</p>
-                <p style="margin: 4px 0 0; color: #1b3a6b; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 28px;">Sumaira Arts Studio</p>`}
+                <p style="margin: 4px 0 0; color: #1b3a6b; font-family: ${EMAIL_FONT_FAMILY}; font-size: 21px; line-height: 28px; font-weight: 600;">Sumaira Arts Studio</p>`}
               </td>
             </tr>
           </table>

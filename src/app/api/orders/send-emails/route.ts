@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { emailService } from "@/services/email";
 import { extractOrderSecurityMetadata, getOrderFromPayload } from "@/lib/orders";
+import { formatReferenceId, resolveServerSequence } from "@/lib/reference-id";
 import {
   consumeGuardNonce,
   isHoneypotTriggered,
@@ -70,11 +71,12 @@ export async function POST(request: NextRequest) {
         scope: "order-emails",
         ip: clientIp,
         email: order.email,
+        phone: order.phoneNumber,
       })
     ) {
       return NextResponse.json(
         { error: "Too many requests. Please wait a few minutes before trying again." },
-        { status: 429 },
+        { status: 429, headers: { "Retry-After": "60" } },
       );
     }
 
@@ -84,6 +86,16 @@ export async function POST(request: NextRequest) {
         { status: 409 },
       );
     }
+
+    const rawClientSeq =
+      typeof payload === "object" && payload !== null && "clientSeq" in payload
+        ? Number((payload as { clientSeq?: unknown }).clientSeq)
+        : Number.NaN;
+    const seq = await resolveServerSequence(
+      "ORD",
+      Number.isInteger(rawClientSeq) && rawClientSeq > 0 ? rawClientSeq : undefined,
+    );
+    order.id = formatReferenceId(order.customerName, order.phoneNumber, "ORD", seq);
 
     const emailResult = await emailService.sendOrderConfirmation(order);
     if (!emailResult.success) {
@@ -97,6 +109,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         orderId: order.id,
+        sequence: seq,
         message: "Artwork request received and confirmation email sent successfully.",
         simulated: emailResult.simulated ?? false,
       },

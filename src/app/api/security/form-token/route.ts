@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
     ip,
     maxPerScope: 60,
     windowMs: 10 * 60 * 1000,
+    skipBurstCheck: true,
   });
 
   if (limited) {

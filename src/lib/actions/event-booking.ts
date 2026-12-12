@@ -1,10 +1,10 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { headers } from "next/headers";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { COUNTRIES } from "@/constants/countries";
 import type { FormState } from "@/lib/forms";
+import { formatReferenceId, resolveServerSequence } from "@/lib/reference-id";
 import {
   consumeGuardNonce,
   isHoneypotTriggered,
@@ -34,15 +34,6 @@ function readField(formData: FormData, name: string): string {
 
 function isValidCategory(value: string): value is EventCategoryId {
   return EVENT_CATEGORY_OPTIONS.some((opt) => opt.id === value);
-}
-
-function generateBookingId(prefix: string): string {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(now.getUTCDate()).padStart(2, "0");
-  const rand = String(randomInt(1000, 10000));
-  return `${prefix}-${y}${m}${d}-${rand}`;
 }
 
 export async function submitEventBooking(
@@ -113,6 +104,7 @@ export async function submitEventBooking(
         scope: "event-booking",
         ip: clientIp,
         email: emailCheck.value,
+        phone: parsedPhone.number,
       })
     ) {
       return {
@@ -128,8 +120,14 @@ export async function submitEventBooking(
       };
     }
 
+    const clientSeqHint = Number.parseInt(readField(formData, "_clientSeq"), 10);
+    const seq = await resolveServerSequence(
+      "LVE",
+      Number.isFinite(clientSeqHint) ? clientSeqHint : undefined,
+    );
+
     const booking: EventBooking = {
-      bookingId: generateBookingId(categoryOption.idPrefix),
+      bookingId: formatReferenceId(nameCheck.value, parsedPhone.number, "LVE", seq),
       submittedAt: new Date().toISOString(),
       categoryId: categoryRaw,
       categoryTitle: categoryOption.title,
