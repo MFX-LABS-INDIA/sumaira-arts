@@ -78,7 +78,6 @@ export function WorkshopBookingSection() {
           <WorkshopBookingForm
             initialFormat={modalFormat || undefined}
             idPrefix="ws-modal"
-            stickySubmit
           />
         )}
       </FormDrawer>

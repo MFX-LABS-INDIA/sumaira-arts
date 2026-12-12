@@ -95,7 +95,7 @@ export function ContactDialog() {
           </p>
         </div>
 
-        <div data-lenis-prevent className="subtle-scrollbar flex-1 overflow-y-auto overscroll-contain pt-5 pb-0 md:pb-8">
+        <div className="flex min-h-0 flex-1 flex-col">
           {isOpen && <EnquiryForm />}
         </div>
       </aside>

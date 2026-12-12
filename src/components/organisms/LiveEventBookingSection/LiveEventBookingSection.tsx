@@ -82,7 +82,6 @@ export function LiveEventBookingSection() {
             key={modalCategory}
             initialCategory={modalCategory}
             idPrefix="ev-modal"
-            stickySubmit
           />
         )}
       </FormDrawer>

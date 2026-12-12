@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { ModalFooter, modalPrimaryButtonClass } from "@/components/molecules/ModalFooter";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
@@ -94,13 +95,11 @@ function EventCategoryGrid({
 interface LiveEventBookingFormProps {
   initialCategory?: EventCategoryId | "";
   idPrefix?: string;
-  stickySubmit?: boolean;
 }
 
 export function LiveEventBookingForm({
   initialCategory = "",
   idPrefix = "ev",
-  stickySubmit = false,
 }: LiveEventBookingFormProps) {
   const [formState, formAction, isPending] = useActionState(
     submitEventBooking,
@@ -159,13 +158,13 @@ export function LiveEventBookingForm({
           clientSeqRef.current.value = String(nextClientSequence("LVE"));
         }
       }}
-      className="relative flex flex-col"
+      className="relative flex min-h-0 flex-1 flex-col"
       noValidate={false}
     >
       <FormSecurityFields scope="event" />
       <input ref={clientSeqRef} type="hidden" name="_clientSeq" defaultValue="" />
 
-      <div className="space-y-4">
+      <div data-lenis-prevent className="subtle-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
         {/* Name */}
         <div>
           <label htmlFor={`${idPrefix}-name`} className={labelClassName}>
@@ -251,21 +250,11 @@ export function LiveEventBookingForm({
         )}
       </div>
 
-      <div
-        className={
-          stickySubmit
-            ? "sticky bottom-0 -mx-5 mt-6 flex justify-end border-t border-light bg-white/95 px-5 py-4 backdrop-blur-xs sm:-mx-6 sm:px-6 sm:py-5"
-            : "mt-6 flex justify-end"
-        }
-      >
-        <button
-          type="submit"
-          disabled={isPending}
-          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-7 text-xs font-semibold uppercase tracking-caps text-white shadow-raised transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-        >
+      <ModalFooter>
+        <button type="submit" disabled={isPending} className={modalPrimaryButtonClass}>
           {isPending ? "Sending..." : "Request Live Event"}
         </button>
-      </div>
+      </ModalFooter>
     </form>
   );
 }

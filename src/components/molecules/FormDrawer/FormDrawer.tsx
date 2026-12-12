@@ -24,7 +24,7 @@ export function FormDrawer({
   subtitle,
   icon,
   children,
-  bodyClassName = "subtle-scrollbar flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-0 sm:px-6",
+  bodyClassName = "flex min-h-0 flex-1 flex-col",
 }: FormDrawerProps) {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const titleId = useId();

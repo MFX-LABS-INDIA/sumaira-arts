@@ -179,7 +179,7 @@ export function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={() => dispatch(setCartOpen(false))}
-                className="flex w-full items-center justify-center gap-2 rounded-control bg-brand py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-raised transition-colors hover:bg-deep"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand text-xs font-semibold uppercase tracking-wider text-white shadow-raised transition-colors hover:bg-deep"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="h-4 w-4" />
@@ -187,7 +187,7 @@ export function CartDrawer() {
               <Link
                 href="/cart"
                 onClick={() => dispatch(setCartOpen(false))}
-                className="block w-full rounded-control border border-light bg-white py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-deep transition-colors hover:bg-ice"
+                className="flex h-12 w-full items-center justify-center rounded-control border border-light bg-white text-center text-xs font-semibold uppercase tracking-wider text-deep transition-colors hover:bg-ice"
               >
                 View Full Cart
               </Link>

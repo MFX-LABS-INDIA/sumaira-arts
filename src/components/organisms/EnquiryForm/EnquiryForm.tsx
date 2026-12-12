@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ModalFooter, modalPrimaryButtonClass } from "@/components/molecules/ModalFooter";
 import Link from "next/link";
 import { FormSecurityFields } from "@/components/atoms/FormSecurityFields";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
@@ -17,8 +18,9 @@ export function EnquiryForm() {
   const { country, selectCountry } = useCountryDetection();
 
   return (
-    <form action={formAction} className="relative space-y-4 px-5 pb-0 sm:px-8 md:pb-8">
+    <form action={formAction} className="relative flex min-h-0 flex-1 flex-col">
       <FormSecurityFields scope="enquiry" />
+      <div data-lenis-prevent className="subtle-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
       <div className="space-y-4">
         <div>
           <label htmlFor="enquiry-name" className={labelClassName}>
@@ -95,15 +97,17 @@ export function EnquiryForm() {
         </p>
       )}
 
-      <div className="sticky bottom-0 z-20 -mx-5 border-t border-light bg-white/95 px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-sticky backdrop-blur-xs sm:-mx-8 sm:px-8 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+      </div>
+
+      <ModalFooter>
         <button
           type="submit"
           disabled={isPending || formState.status === "success"}
-          className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-control bg-brand px-5 py-3 text-sm font-medium uppercase tracking-caps text-white shadow-raised transition-colors hover:bg-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+          className={modalPrimaryButtonClass}
         >
           {isPending ? "Sending..." : formState.status === "success" ? "Enquiry sent" : "Send enquiry"}
         </button>
-      </div>
+      </ModalFooter>
     </form>
   );
 }
