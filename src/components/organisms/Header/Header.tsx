@@ -207,10 +207,10 @@ export function Header() {
 
   const iconNavLink = (href: string, baseClass: string) => {
     const active = isLinkActive(href);
-    return `${baseClass} ${
+    return `${baseClass} after:absolute after:inset-x-1.5 after:bottom-0 after:h-[2px] after:origin-left after:bg-brand after:transition-transform after:duration-300 ${
       active
-        ? "bg-brand text-white hover:bg-brand hover:text-white"
-        : "text-deep hover:bg-ice hover:text-brand"
+        ? "text-brand after:scale-x-100"
+        : "text-deep hover:text-brand after:scale-x-0 hover:after:scale-x-100"
     }`;
   };
 
@@ -276,7 +276,7 @@ export function Header() {
               href="/orders"
               aria-label="My orders"
               aria-current={isLinkActive("/orders") ? "page" : undefined}
-              className={iconNavLink("/orders", "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors")}
+              className={iconNavLink("/orders", "group relative flex h-10 w-10 items-center justify-center transition-colors")}
             >
               <UserIcon className="h-5 w-5" />
               <span className="absolute end-0 top-0">
@@ -291,7 +291,7 @@ export function Header() {
               href="/cart"
               aria-label="Cart"
               aria-current={isLinkActive("/cart") ? "page" : undefined}
-              className={iconNavLink("/cart", "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors")}
+              className={iconNavLink("/cart", "group relative flex h-10 w-10 items-center justify-center transition-colors")}
             >
               <BagIcon className="h-5 w-5" />
               <span className="absolute end-0 top-0">
@@ -311,7 +311,7 @@ export function Header() {
               onClick={() => setOpen(false)}
               className={iconNavLink(
                 "/cart",
-                "relative flex h-10 w-10 items-center justify-center rounded-full transition-colors",
+                "relative flex h-10 w-10 items-center justify-center transition-colors",
               )}
             >
               <BagIcon className="h-5 w-5" />

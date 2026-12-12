@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CartQuantityNote } from "@/components/atoms/CartQuantityNote";
+import { QuantityStepper } from "@/components/atoms/QuantityStepper";
 import { ProductImageCarousel } from "@/components/organisms/ProductImageCarousel";
 import {
   ShoppingBag,
@@ -220,31 +221,15 @@ export function ProductDetailsClient({ product }: { product: StoreProduct }) {
               <div
                 role="region"
                 aria-label="Purchase this artwork"
-                className="fixed inset-x-0 bottom-0 z-40 border-t border-light bg-white px-4 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] shadow-raised sm:static sm:rounded-card sm:border sm:p-3 sm:shadow-none"
+                className="fixed inset-x-0 bottom-0 z-40 border-t border-light bg-white px-4 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] shadow-raised sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
               >
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 items-center rounded-control border border-light bg-white">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity === 1}
-                    className="min-h-11 min-w-11 px-3 py-2 text-steel hover:text-deep text-sm font-semibold disabled:opacity-40"
-                    aria-label="Decrease quantity"
-                  >
-                    −
-                  </button>
-                  <span className="w-8 text-center font-mono text-sm font-semibold text-deep">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="min-h-11 min-w-11 px-3 py-2 text-steel hover:text-deep text-sm font-semibold"
-                    aria-label="Increase quantity"
-                  >
-                    +
-                  </button>
-                </div>
+              <div className="flex items-center gap-3 sm:rounded-card sm:border sm:border-light sm:bg-white sm:p-3">
+                <QuantityStepper
+                  value={quantity}
+                  label="Artwork quantity"
+                  onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
+                  onIncrease={() => setQuantity((q) => q + 1)}
+                />
 
                 <button
                   type="button"
@@ -266,7 +251,7 @@ export function ProductDetailsClient({ product }: { product: StoreProduct }) {
                   )}
                 </button>
               </div>
-                <p className="mt-2 text-center text-xs text-steel">Complimentary insured delivery and certificate of authenticity included.</p>
+                <p className="mt-2 text-center text-xs text-steel sm:mt-3">Complimentary insured delivery and certificate of authenticity included.</p>
               </div>
 
             </div>

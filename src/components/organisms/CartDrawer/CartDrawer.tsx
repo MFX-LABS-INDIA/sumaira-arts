@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
+import { X, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
+import { QuantityStepper } from "@/components/atoms/QuantityStepper";
 import { SkeletonImage } from "@/components/atoms/SkeletonImage";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCartOpen, removeFromCart, updateQuantity } from "@/store/cartSlice";
@@ -53,7 +54,7 @@ export function CartDrawer() {
           <button
             type="button"
             onClick={() => dispatch(setCartOpen(false))}
-            className="rounded-full p-2 text-steel transition-colors hover:bg-ice hover:text-deep"
+            className="rounded-control p-2 text-steel transition-colors hover:bg-ice hover:text-deep"
             aria-label="Close cart"
           >
             <X className="h-5 w-5" />
@@ -114,41 +115,13 @@ export function CartDrawer() {
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="flex items-center rounded border border-light bg-ice/60">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            dispatch(
-                              updateQuantity({
-                                id: item.id,
-                                quantity: Math.max(1, item.quantity - 1),
-                              })
-                            )
-                          }
-                          className="p-1 text-steel hover:text-deep"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="w-7 text-center font-mono text-xs font-semibold text-deep">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            dispatch(
-                              updateQuantity({
-                                id: item.id,
-                                quantity: item.quantity + 1,
-                              })
-                            )
-                          }
-                          className="p-1 text-steel hover:text-deep"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
+                      <QuantityStepper
+                        value={item.quantity}
+                        size="sm"
+                        label={`${item.title} quantity`}
+                        onDecrease={() => dispatch(updateQuantity({ id: item.id, quantity: Math.max(1, item.quantity - 1) }))}
+                        onIncrease={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))}
+                      />
 
                       <span className="font-semibold text-sm text-deep">
                         {formatPrice(item.priceUSD * item.quantity)}

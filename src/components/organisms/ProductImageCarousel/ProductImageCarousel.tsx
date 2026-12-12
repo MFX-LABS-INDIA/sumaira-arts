@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X, Images, Maximize2 } from "lucide-react";
 import { SkeletonImage } from "@/components/atoms/SkeletonImage";
+import { useScrollLock } from "@/lib/scroll-lock";
+
+const SWIPE_THRESHOLD = 50;
 
 interface ProductImageCarouselProps {
   images: string[];
@@ -28,6 +32,26 @@ export function ProductImageCarousel({
     setCurrentIndex((prev) => (prev === validImages.length - 1 ? 0 : prev + 1));
   }, [validImages.length]);
 
+  useScrollLock(isLightboxOpen);
+
+  // Horizontal swipe navigation for touch screens
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const handleTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const handleTouchEnd = (e: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || validImages.length < 2) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) handleNext();
+    else handlePrevious();
+  };
+
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -43,7 +67,10 @@ export function ProductImageCarousel({
     <>
       <div className="space-y-4">
         {/* Main Stage Image / Carousel with navigation */}
-        <div className="group relative aspect-portrait sm:aspect-landscape lg:aspect-[4/3] w-full overflow-hidden rounded-card border border-light bg-white p-4">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="group relative touch-pan-y aspect-portrait sm:aspect-landscape lg:aspect-[4/3] w-full overflow-hidden rounded-card border border-light bg-white p-4">
           <div
             className="relative h-full w-full cursor-zoom-in overflow-hidden rounded-card"
             onClick={() => setIsLightboxOpen(true)}
@@ -134,13 +161,18 @@ export function ProductImageCarousel({
       </div>
 
       {/* Fullscreen Lightbox Modal (like Arabian Sand Dunes) */}
-      {isLightboxOpen && (
+      {isLightboxOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
         <div
-          className="fixed inset-0 z-50 flex flex-col bg-deep/95 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${productName} fullscreen gallery`}
+          className="fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-deep/95 backdrop-blur-md"
           onClick={() => setIsLightboxOpen(false)}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 text-white border-b border-white/10">
+          <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-6 py-4 text-white">
             <div className="flex items-center gap-3">
               <span className="font-mono text-sm">
                 {currentIndex + 1} / {validImages.length}
@@ -160,21 +192,23 @@ export function ProductImageCarousel({
 
           {/* Center Stage */}
           <div
-            className="relative flex flex-1 items-center justify-center p-4 sm:p-12"
+            className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center p-4 sm:p-12"
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
             {validImages.length > 1 && (
               <button
                 type="button"
                 onClick={handlePrevious}
-                className="absolute left-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+                className="absolute left-4 z-10 hidden h-12 w-12 sm:flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
                 aria-label="Previous photo"
               >
                 <ChevronLeft className="h-7 w-7" />
               </button>
             )}
 
-            <div className="relative h-full w-full max-w-5xl max-h-[75vh] overflow-hidden rounded-card">
+            <div className="relative h-full w-full max-w-5xl overflow-hidden rounded-card">
               <SkeletonImage
                 src={validImages[currentIndex]}
                 alt={`${productName} - Fullscreen View`}
@@ -190,7 +224,7 @@ export function ProductImageCarousel({
               <button
                 type="button"
                 onClick={handleNext}
-                className="absolute right-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+                className="absolute right-4 z-10 hidden h-12 w-12 sm:flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
                 aria-label="Next photo"
               >
                 <ChevronRight className="h-7 w-7" />
@@ -200,7 +234,7 @@ export function ProductImageCarousel({
 
           {/* Bottom Thumbnails Strip */}
           <div
-            className="flex justify-center gap-2 overflow-x-auto p-4 border-t border-white/10"
+            className="flex shrink-0 justify-center-safe gap-2 overflow-x-auto border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             {validImages.map((img, idx) => (
@@ -218,7 +252,8 @@ export function ProductImageCarousel({
               </button>
             ))}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

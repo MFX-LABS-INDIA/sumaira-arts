@@ -5,7 +5,8 @@ import { SkeletonImage } from "@/components/atoms/SkeletonImage";
 import { CartPageSkeleton } from "@/components/molecules/PageSkeletons";
 import { containerClassName } from "@/components/atoms/Container";
 import Link from "next/link";
-import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Sparkles } from "lucide-react";
+import { Trash2, ArrowRight, ShieldCheck, Truck, Sparkles } from "lucide-react";
+import { QuantityStepper } from "@/components/atoms/QuantityStepper";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { removeFromCart, updateQuantity, clearCart } from "@/store/cartSlice";
 import { formatPrice } from "@/lib/format";
@@ -25,19 +26,32 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="min-h-[70vh] bg-ice/40 flex items-center justify-center px-4 py-16">
-        <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-raised text-steel">
-            <Sparkles className="h-10 w-10 text-brand" />
-          </div>
-          <h1 className="mt-6 font-serif text-3xl font-light text-deep">Your Collection is Empty</h1>
-          <p className="mt-3 text-sm text-steel leading-relaxed">
-            You haven’t added any artwork pieces yet. Browse our original textures, calligraphic masterworks, and contemporary fine art pieces.
-          </p>
-          <div className="mt-8">
+      <div className="min-h-screen bg-ice/30 pt-8 pb-16 sm:pt-12 lg:py-16">
+        <div className={containerClassName}>
+          <div className="flex flex-col justify-between gap-4 border-b border-light pb-6 sm:flex-row sm:items-baseline">
+            <div>
+              <h1 className="font-serif text-3xl font-light text-deep sm:text-4xl">Shopping Bag</h1>
+              <p className="mt-1 text-xs font-medium uppercase tracking-wider text-steel">0 Artworks Selected</p>
+            </div>
             <Link
-              href="/#artwork"
-              className="inline-flex items-center gap-2 rounded-control bg-brand px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-raised hover:bg-deep transition-colors"
+              href="/products"
+              className="self-start text-xs font-medium uppercase tracking-wider text-steel transition-colors hover:text-brand sm:self-auto"
+            >
+              Continue Browsing
+            </Link>
+          </div>
+
+          <div className="mt-8 rounded-card border border-light bg-white px-4 py-16 text-center">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-raised">
+              <Sparkles className="h-10 w-10 text-brand" />
+            </div>
+            <h2 className="mt-6 font-serif text-3xl font-light text-deep">Your Collection is Empty</h2>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-steel">
+              You haven&apos;t added any artwork pieces yet. Browse our original textures, calligraphic masterworks, and contemporary fine art pieces.
+            </p>
+            <Link
+              href="/products"
+              className="mt-8 inline-flex items-center gap-2 rounded-control bg-brand px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-raised transition-colors hover:bg-deep"
             >
               <span>Explore Artworks</span>
               <ArrowRight className="h-4 w-4" />
@@ -109,41 +123,13 @@ export default function CartPage() {
 
                   <div className="mt-2.5 sm:mt-4 flex items-center justify-between border-t border-light/60 pt-2 sm:pt-3">
                     {/* Quantity controls */}
-                    <div className="flex items-center rounded-control border border-light bg-ice/40">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          dispatch(
-                            updateQuantity({
-                              id: item.id,
-                              quantity: Math.max(1, item.quantity - 1),
-                            })
-                          )
-                        }
-                        className="px-2 py-0.5 sm:px-2.5 sm:py-1 text-steel hover:text-deep transition-colors"
-                        aria-label="Decrease quantity"
-                      >
-                        <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                      </button>
-                      <span className="w-6 sm:w-8 text-center font-mono text-[11px] sm:text-xs font-bold text-deep">
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          dispatch(
-                            updateQuantity({
-                              id: item.id,
-                              quantity: item.quantity + 1,
-                            })
-                          )
-                        }
-                        className="px-2 py-0.5 sm:px-2.5 sm:py-1 text-steel hover:text-deep transition-colors"
-                        aria-label="Increase quantity"
-                      >
-                        <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                      </button>
-                    </div>
+                    <QuantityStepper
+                      value={item.quantity}
+                      size="sm"
+                      label={`${item.title} quantity`}
+                      onDecrease={() => dispatch(updateQuantity({ id: item.id, quantity: Math.max(1, item.quantity - 1) }))}
+                      onIncrease={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))}
+                    />
 
                     <button
                       type="button"

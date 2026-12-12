@@ -10,7 +10,7 @@ import { idleForm } from "@/lib/forms";
 import { submitEnquiry } from "@/lib/actions/enquiry";
 
 const fieldClassName =
-  "h-12 w-full rounded-control border border-light bg-white px-3 text-sm text-deep focus:border-brand focus:outline-none";
+  "h-11 w-full rounded-control border border-light bg-white px-3.5 text-sm text-deep transition-all duration-200 hover:border-brand/50 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:h-12";
 const labelClassName = "mb-1.5 block text-xs font-medium uppercase tracking-caps text-steel";
 
 export function EnquiryForm() {
