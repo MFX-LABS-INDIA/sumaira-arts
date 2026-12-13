@@ -9,6 +9,8 @@
  *   MOID-5664-SA-ORD-001 -> NAFE-4567-SA-ORD-002 -> MOID-5664-SA-ORD-003
  */
 
+import { Redis } from "@upstash/redis";
+
 export type ReferenceSeries = "ORD" | "WRK" | "LVE";
 
 const serverSequences = new Map<ReferenceSeries, number>();
@@ -16,6 +18,8 @@ const COUNTER_KEY_PREFIX = "sumaira:seq:";
 /** Fixed epoch for the collision-proof fallback so numbers stay short. */
 const FALLBACK_EPOCH_MS = Date.UTC(2026, 0, 1);
 let warnedNoStore = false;
+let redisClient: Redis | null = null;
+let cachedEnvSignature = "";
 
 export function extractNameCode(name: string): string {
   const letters = name
@@ -40,26 +44,34 @@ export function formatReferenceId(
   return `${extractNameCode(name)}-${extractPhoneCode(phone)}-SA-${series}-${String(safeSeq).padStart(3, "0")}`;
 }
 
-async function incrementDistributedKv(series: ReferenceSeries): Promise<number | null> {
-  const url = (
-    process.env.UPSTASH_REDIS_REST_URL ||
-    process.env.KV_REST_API_URL ||
-    ""
-  ).replace(/\/+$/, "");
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
+function getRedisClient(): Redis | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
 
-  if (!url || !token) return null;
+  if (!url || !token) {
+    redisClient = null;
+    cachedEnvSignature = "";
+    return null;
+  }
+
+  const signature = `${url}|${token}`;
+  if (!redisClient || cachedEnvSignature !== signature) {
+    redisClient = Redis.fromEnv({
+      retry: { retries: 2 },
+    });
+    cachedEnvSignature = signature;
+  }
+
+  return redisClient;
+}
+
+async function incrementDistributedKv(series: ReferenceSeries): Promise<number | null> {
+  const redis = getRedisClient();
+  if (!redis) return null;
 
   try {
-    const response = await fetch(`${url}/incr/${COUNTER_KEY_PREFIX}${series}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    });
-    if (!response.ok) return null;
-    const data = (await response.json()) as { result?: unknown };
-    return typeof data.result === "number" && data.result > 0 ? data.result : null;
+    const next = await redis.incr(`${COUNTER_KEY_PREFIX}${series}`);
+    return typeof next === "number" && next > 0 ? next : null;
   } catch {
     return null;
   }
@@ -80,20 +92,15 @@ function uniqueFallbackSequence(series: ReferenceSeries): number {
 /**
  * Returns the next global number for a series (`ORD`, `WRK`, `LVE`).
  *
- * - Persistent store configured (Upstash / Vercel KV): one atomic `INCR` per series, so
- *   numbers are strictly sequential (001, 002, 003 ...) and can never repeat.
+ * - Persistent store configured (`@upstash/redis`): one atomic `redis.incr(...)` per series,
+ *   so numbers are strictly sequential (001, 002, 003 ...) and can never repeat.
  * - Store missing or temporarily unreachable: a time-based unique number is used instead
  *   so a duplicate reference is never issued. Configure the store to get a clean series.
- * - Local development: a simple in-memory counter keeps the series readable.
+ * - Local development (without Redis env): a simple in-memory counter keeps the series readable.
  */
 export async function resolveServerSequence(series: ReferenceSeries): Promise<number> {
-  const storeConfigured = Boolean(
-    (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) &&
-      (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN),
-  );
-
-  if (storeConfigured) {
-    const stored = (await incrementDistributedKv(series)) ?? (await incrementDistributedKv(series));
+  if (getRedisClient()) {
+    const stored = await incrementDistributedKv(series);
     if (stored !== null) return stored;
     console.error("Reference counter store unreachable; using unique fallback number.");
     return uniqueFallbackSequence(series);
@@ -114,7 +121,9 @@ export async function resolveServerSequence(series: ReferenceSeries): Promise<nu
   return next;
 }
 
-/** Clears server-side sequence cache (for automated unit tests). */
+/** Clears server-side sequence & client cache (for automated unit tests). */
 export function resetServerSequences(): void {
   serverSequences.clear();
+  redisClient = null;
+  cachedEnvSignature = "";
 }

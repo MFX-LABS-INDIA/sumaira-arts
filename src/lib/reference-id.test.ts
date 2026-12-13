@@ -1,3 +1,4 @@
+import { Redis } from "@upstash/redis";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   formatReferenceId,
@@ -7,6 +8,10 @@ import {
 
 describe("Unified Global Reference ID Series", () => {
   beforeEach(() => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "");
+    vi.stubEnv("KV_REST_API_TOKEN", "");
     resetServerSequences();
   });
 
@@ -70,24 +75,27 @@ describe("Unified Global Reference ID Series", () => {
     ).toBe("MOID-5664-SA-WRK-002");
   });
 
-  it("uses an atomic persistent counter when the store is configured", async () => {
-    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://kv.example.test");
-    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
+  it("uses an atomic persistent counter via @upstash/redis when the store is configured", async () => {
+    vi.stubEnv("KV_REST_API_URL", "https://kv.example.test");
+    vi.stubEnv("KV_REST_API_TOKEN", "token");
     let counter = 0;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ result: ++counter }), { status: 200 })),
-    );
+    const incrMock = vi.fn(async () => ++counter);
+    vi.spyOn(Redis, "fromEnv").mockReturnValue({ incr: incrMock } as unknown as Redis);
 
     expect(await resolveServerSequence("ORD")).toBe(1);
     expect(await resolveServerSequence("ORD")).toBe(2);
     expect(await resolveServerSequence("ORD")).toBe(3);
+    expect(incrMock).toHaveBeenCalledWith("sumaira:seq:ORD");
   });
 
   it("never repeats a number when the store is unreachable", async () => {
-    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://kv.example.test");
-    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("down", { status: 503 })));
+    vi.stubEnv("KV_REST_API_URL", "https://kv.example.test");
+    vi.stubEnv("KV_REST_API_TOKEN", "token");
+    vi.spyOn(Redis, "fromEnv").mockReturnValue({
+      incr: vi.fn(async () => {
+        throw new Error("Upstash unreachable");
+      }),
+    } as unknown as Redis);
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     const seen = new Set<number>();
