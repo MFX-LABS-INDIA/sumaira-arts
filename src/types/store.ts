@@ -61,7 +61,6 @@ export interface OrderCustomer {
 }
 
 export interface Order {
-  id: string;
   customerName: string;
   email: string;
   phoneNumber: string;

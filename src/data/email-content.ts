@@ -3,7 +3,7 @@
  *
  * How to edit:
  *  - Change only the text between the quotes. Keep the quotes and trailing commas.
- *  - {placeholders} are filled in automatically (for example {name} or {bookingId}).
+ *  - {placeholders} are filled in automatically (for example {name} or {category}).
  *    Keep them exactly as written, you can move them around inside the sentence.
  *  - {*placeholders} (with a star) are filled in and shown in bold.
  *  - Do not add HTML tags. Layout, colours and links are handled by the system.
@@ -50,20 +50,19 @@ export const emailLabels = {
 
 /* -------------------------------------------------------------------------- */
 /* 1. ARTWORK ORDERS                                                          */
-/* Placeholders: {id} {customerName} {total} {artworkItems}                   */
+/* Placeholders: {customerName} {total} {artworkItems}                        */
 /* -------------------------------------------------------------------------- */
 export const orderEmail = {
-  clientSubject: "Order ID {id} - Artwork Request Received | Sumaira Arts",
-  adminSubject: "New Artwork Order ({id}) — {customerName} | Sumaira Arts",
-  preheader: "Order {id} — {artworkItems} ({total})",
-  eyebrowClient: "Order Request Received",
-  eyebrowAdmin: "New Order Request",
+  clientSubject: "Artwork Request Received | Sumaira Arts",
+  adminSubject: "New Artwork Request — {customerName} | Sumaira Arts",
+  preheader: "{artworkItems} ({total})",
+  eyebrowClient: "Artwork Request Received",
+  eyebrowAdmin: "New Artwork Request",
   headingClient: "Your artwork request is with us",
   headingAdmin: "New artwork request",
   introClient:
-    "Thank you for selecting pieces from Sumaira Arts. We are verifying artwork availability and bespoke framing/shipping options before confirming your order.",
-  introAdmin: "A new artwork request ({*id}) was placed by {*customerName}.",
-  metricReference: "Order Reference",
+    "Thank you for selecting pieces from Sumaira Arts. We are verifying artwork availability and bespoke framing/shipping options before confirming your request.",
+  introAdmin: "A new artwork request was placed by {*customerName}.",
   metricTotalItems: "Total Items",
   metricPieceSingular: "Piece",
   metricPiecePlural: "Pieces",
@@ -77,56 +76,54 @@ export const orderEmail = {
   nextSteps:
     "Your request is a reservation enquiry — no payment has been charged yet. We will reach out shortly to confirm artwork availability, shipping timeline, and payment details.",
   buttonLabel: "Browse Gallery",
-  plainTextTitle: "Sumaira Arts — Artwork Order Request ({id})",
+  plainTextTitle: "Sumaira Arts — Artwork Request",
   plainTextSelected: "Selected Artworks:",
 };
 
 /* -------------------------------------------------------------------------- */
 /* 2. LIVE EVENTS                                                             */
-/* Placeholders: {category} {bookingId} {name}                                */
+/* Placeholders: {category} {name}                                            */
 /* -------------------------------------------------------------------------- */
 export const eventEmail = {
-  clientSubject: "{category} Request Received ({bookingId}) | Sumaira Arts",
-  adminSubject: "New {category} Request ({bookingId}) | Sumaira Arts",
-  preheader: "{category} ({bookingId}) · {name}",
+  clientSubject: "{category} Request Received | Sumaira Arts",
+  adminSubject: "New {category} Request — {name} | Sumaira Arts",
+  preheader: "{category} · {name}",
   eyebrow: "Live Event Activation",
   headingClient: "Your event request is with us",
   headingAdmin: "New live event request",
   introClient:
     "Thank you for requesting our {*category} experience. Our live events team will reach out shortly to discuss your event date, setup, and customization details.",
-  introAdmin: "A new {*category} request ({*bookingId}) has been received.",
-  metricBookingId: "Booking ID",
+  introAdmin: "A new {*category} request has been received from {*name}.",
   metricCategory: "Event Category",
   sectionTitle: "Event & Client Details",
   rowCategory: "Event Category",
   nextSteps:
     "Sumaira's live events team will contact you within 24 hours to confirm availability, setup timing, and any custom event requirements.",
   buttonLabel: "View Live Events",
-  plainTextTitle: "{category} Booking Request ({bookingId})",
+  plainTextTitle: "{category} Booking Request",
 };
 
 /* -------------------------------------------------------------------------- */
 /* 3. WORKSHOPS                                                               */
-/* Placeholders: {format} {bookingId} {name}                                  */
+/* Placeholders: {format} {name}                                              */
 /* -------------------------------------------------------------------------- */
 export const workshopEmail = {
-  clientSubject: "Workshop Booking Request Received ({bookingId}) | Sumaira Arts",
-  adminSubject: "New Workshop Booking ({bookingId}) — {format} | Sumaira Arts",
-  preheader: "Workshop request {bookingId} — {format}",
+  clientSubject: "Workshop Request Received | Sumaira Arts",
+  adminSubject: "New Workshop Request — {format} | Sumaira Arts",
+  preheader: "Workshop request — {format}",
   eyebrow: "Calligraphy & Art Workshops",
   headingClient: "Your workshop request is with us",
   headingAdmin: "New workshop request",
   introClient:
     "Thank you for requesting a calligraphy workshop with Sumaira Arts. We will reach out shortly with upcoming session dates, timing, and material details.",
-  introAdmin: "A new workshop enquiry ({*bookingId}) has been received.",
-  metricBookingId: "Booking ID",
+  introAdmin: "A new workshop enquiry has been received from {*name}.",
   metricSession: "Workshop Session",
   sectionTitle: "Session & Client Details",
   rowSession: "Workshop Session",
   nextSteps:
     "All traditional qalam pens, calligraphic inks, and canvases are prepared by us for in-person UAE sessions (or a curated supply list for online cohorts). We will be in touch shortly to finalize your date.",
   buttonLabel: "Explore Workshops",
-  plainTextTitle: "Calligraphy Workshop Booking Request ({bookingId})",
+  plainTextTitle: "Calligraphy Workshop Booking Request",
 };
 
 /* -------------------------------------------------------------------------- */

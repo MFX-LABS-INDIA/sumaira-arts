@@ -85,9 +85,9 @@ export default function MyOrdersPage() {
           </div>
         ) : (
           <div className="mt-8 space-y-4">
-            {sortedOrders.map((order) => (
+            {sortedOrders.map((order, idx) => (
               <div
-                key={order.id}
+                key={`${order.orderDate}-${idx}`}
                 className="rounded-card border border-light bg-white p-3.5 sm:p-5 hover:border-soft transition-colors"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-light/60 pb-4">

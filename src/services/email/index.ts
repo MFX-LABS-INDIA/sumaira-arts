@@ -81,7 +81,6 @@ class EmailService {
     const { fromName, fromEmail, adminEmail, bccEmails } = this.getSenderIdentity();
     const transporter = this.getTransporter();
     const safeEmail = sanitizeEmailHeader(order.email, 254);
-    const safeOrderId = sanitizeEmailHeader(order.id, 40);
     const safeCustomerName = sanitizeEmailHeader(order.customerName, 120);
 
     if (!transporter) {
@@ -95,7 +94,7 @@ class EmailService {
         to: safeEmail,
         replyTo: adminEmail,
         subject: sanitizeEmailHeader(
-          fillText(orderEmail.clientSubject, { id: safeOrderId }),
+          orderEmail.clientSubject,
         ),
         html: getOrderEmailTemplate(order, "client"),
         text: getOrderPlainText(order),
@@ -109,7 +108,7 @@ class EmailService {
             bcc: bccEmails,
             replyTo: safeEmail,
             subject: sanitizeEmailHeader(
-              fillText(orderEmail.adminSubject, { id: safeOrderId, customerName: safeCustomerName }),
+              fillText(orderEmail.adminSubject, { customerName: safeCustomerName }),
             ),
             html: getOrderEmailTemplate(order, "admin"),
             text: getOrderPlainText(order),
@@ -178,7 +177,6 @@ class EmailService {
 
     const safeEmail = sanitizeEmailHeader(booking.email, 254);
     const safeCategory = sanitizeEmailHeader(booking.categoryTitle, 80);
-    const safeBookingId = sanitizeEmailHeader(booking.bookingId, 40);
 
     await transporter.sendMail({
       from: `"${fromName}" <${fromEmail}>`,
@@ -186,7 +184,7 @@ class EmailService {
       bcc: bccEmails,
       replyTo: safeEmail,
       subject: sanitizeEmailHeader(
-        fillText(eventEmail.adminSubject, { category: safeCategory, bookingId: safeBookingId }),
+        fillText(eventEmail.adminSubject, { category: safeCategory }),
       ),
       html: getEventBookingEmailTemplate(booking, "admin"),
       text: getEventBookingPlainText(booking),
@@ -198,7 +196,7 @@ class EmailService {
         to: safeEmail,
         replyTo: adminEmail,
         subject: sanitizeEmailHeader(
-          fillText(eventEmail.clientSubject, { category: safeCategory, bookingId: safeBookingId }),
+          fillText(eventEmail.clientSubject, { category: safeCategory }),
         ),
         html: getEventBookingEmailTemplate(booking, "client"),
         text: getEventBookingPlainText(booking),
@@ -219,7 +217,6 @@ class EmailService {
     if (!transporter || !adminEmail) return false;
 
     const safeEmail = sanitizeEmailHeader(booking.email, 254);
-    const safeBookingId = sanitizeEmailHeader(booking.bookingId, 40);
     const safeFormat = sanitizeEmailHeader(booking.workshopFormat, 80);
 
     await transporter.sendMail({
@@ -228,7 +225,7 @@ class EmailService {
       bcc: bccEmails,
       replyTo: safeEmail,
       subject: sanitizeEmailHeader(
-        fillText(workshopEmail.adminSubject, { bookingId: safeBookingId, format: safeFormat }),
+        fillText(workshopEmail.adminSubject, { format: safeFormat }),
       ),
       html: getWorkshopBookingEmailTemplate(booking, "admin"),
       text: getWorkshopBookingPlainText(booking),
@@ -240,7 +237,7 @@ class EmailService {
         to: safeEmail,
         replyTo: adminEmail,
         subject: sanitizeEmailHeader(
-          fillText(workshopEmail.clientSubject, { bookingId: safeBookingId }),
+          fillText(workshopEmail.clientSubject, {}),
         ),
         html: getWorkshopBookingEmailTemplate(booking, "client"),
         text: getWorkshopBookingPlainText(booking),

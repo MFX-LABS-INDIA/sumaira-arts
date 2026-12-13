@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { COUNTRIES } from "@/constants/countries";
 import type { FormState } from "@/lib/forms";
-import { formatReferenceId, resolveServerSequence } from "@/lib/reference-id";
 import {
   consumeGuardNonce,
   isHoneypotTriggered,
@@ -120,10 +119,7 @@ export async function submitEventBooking(
       };
     }
 
-    const seq = await resolveServerSequence("LVE");
-
     const booking: EventBooking = {
-      bookingId: formatReferenceId(nameCheck.value, parsedPhone.number, "LVE", seq),
       submittedAt: new Date().toISOString(),
       categoryId: categoryRaw,
       categoryTitle: categoryOption.title,
@@ -140,7 +136,7 @@ export async function submitEventBooking(
 
     return {
       status: "success",
-      message: `Thank you, ${nameCheck.value}. Your ${categoryOption.title} request (${booking.bookingId}) has been received. Our team will reach out shortly.`,
+      message: `Thank you, ${nameCheck.value}. Your ${categoryOption.title} request has been received. Our team will reach out shortly.`,
     };
   } catch (error) {
     console.error(

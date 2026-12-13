@@ -55,7 +55,6 @@ export function getEventCategoryOption(id: EventCategoryId): EventCategoryOption
 }
 
 export type EventBooking = {
-  bookingId: string;
   submittedAt: string;
   categoryId: EventCategoryId;
   categoryTitle: string;

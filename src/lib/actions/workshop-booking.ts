@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { COUNTRIES } from "@/constants/countries";
 import type { FormState } from "@/lib/forms";
-import { formatReferenceId, resolveServerSequence } from "@/lib/reference-id";
 import {
   consumeGuardNonce,
   isHoneypotTriggered,
@@ -117,10 +116,7 @@ export async function submitWorkshopBooking(
       };
     }
 
-    const seq = await resolveServerSequence("WRK");
-
     const booking: WorkshopBooking = {
-      bookingId: formatReferenceId(nameCheck.value, parsedPhone.number, "WRK", seq),
       submittedAt: new Date().toISOString(),
       name: nameCheck.value,
       email: emailCheck.value,
@@ -136,7 +132,7 @@ export async function submitWorkshopBooking(
 
     return {
       status: "success",
-      message: `Thank you, ${nameCheck.value}. Your workshop request (${booking.bookingId}) has been received. Our studio will reach out shortly.`,
+      message: `Thank you, ${nameCheck.value}. Your workshop request has been received. Our studio will reach out shortly.`,
     };
   } catch (error) {
     console.error(

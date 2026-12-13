@@ -9,8 +9,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isBoundedString = (value: unknown, maxLength: number): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= maxLength;
 
-const ORDER_ID_PATTERN = /^[A-Z0-9-]{6,40}$/;
-
 const catalogBySlug = new Map(allProducts.map((product) => [product.slug, product]));
 
 /**
@@ -65,10 +63,6 @@ export const getOrderFromPayload = (payload: unknown): Order | null => {
   if (!isRecord(payload) || !isRecord(payload.order)) return null;
   const raw = payload.order;
 
-  if (!isBoundedString(raw.id, 40) || !ORDER_ID_PATTERN.test(raw.id.trim())) {
-    return null;
-  }
-
   if (typeof raw.customerName !== "string") return null;
   const nameCheck = validateSafeName(raw.customerName);
   if (!nameCheck.ok) return null;
@@ -104,7 +98,6 @@ export const getOrderFromPayload = (payload: unknown): Order | null => {
   if (!Number.isFinite(parsedTimestamp)) return null;
 
   return {
-    id: raw.id.trim(),
     customerName: nameCheck.value,
     email: emailCheck.value,
     phoneNumber: parsedPhone.number,

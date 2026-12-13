@@ -46,7 +46,6 @@ export const WORKSHOP_SESSION_MODE_CARDS: readonly WorkshopSessionModeCard[] = [
 ] as const;
 
 export type WorkshopBooking = {
-  bookingId: string;
   submittedAt: string;
   name: string;
   email: string;

@@ -310,7 +310,7 @@ export const getOrderPlainText = (order: Order): string => {
     .join("\n");
 
   return [
-    fillText(orderEmail.plainTextTitle, { id: order.id }),
+    orderEmail.plainTextTitle,
     "",
     `${emailLabels.customerName}: ${order.customerName}`,
     `${emailLabels.email}: ${order.email}`,
@@ -378,7 +378,6 @@ export const getOrderEmailTemplate = (
     </tr>`;
 
   const vars = {
-    id: order.id,
     customerName: order.customerName,
     total: formatCurrency(order.total),
     artworkItems: `${totalPieces} artwork item${totalPieces === 1 ? "" : "s"}`,
@@ -393,7 +392,6 @@ export const getOrderEmailTemplate = (
     greetingName: order.customerName,
     introHtml: fillHtml(isAdmin ? orderEmail.introAdmin : orderEmail.introClient, vars),
     metrics: [
-      { label: orderEmail.metricReference, value: order.id },
       {
         label: orderEmail.metricTotalItems,
         value: `${totalPieces} ${totalPieces === 1 ? orderEmail.metricPieceSingular : orderEmail.metricPiecePlural}`,
@@ -418,7 +416,7 @@ export const getOrderEmailTemplate = (
 
 export const getEventBookingPlainText = (booking: EventBooking): string => {
   return [
-    fillText(eventEmail.plainTextTitle, { category: booking.categoryTitle, bookingId: booking.bookingId }),
+    fillText(eventEmail.plainTextTitle, { category: booking.categoryTitle }),
     "",
     `${emailLabels.fullName}: ${booking.name}`,
     `${emailLabels.email}: ${booking.email}`,
@@ -434,7 +432,6 @@ export const getEventBookingEmailTemplate = (
   const isAdmin = audience === "admin";
   const vars = {
     category: booking.categoryTitle,
-    bookingId: booking.bookingId,
     name: booking.name,
   };
 
@@ -447,7 +444,6 @@ export const getEventBookingEmailTemplate = (
     greetingName: booking.name,
     introHtml: fillHtml(isAdmin ? eventEmail.introAdmin : eventEmail.introClient, vars),
     metrics: [
-      { label: eventEmail.metricBookingId, value: booking.bookingId },
       { label: eventEmail.metricCategory, value: booking.categoryTitle },
     ],
     sectionTitle: eventEmail.sectionTitle,
@@ -468,7 +464,7 @@ export const getEventBookingEmailTemplate = (
 
 export const getWorkshopBookingPlainText = (booking: WorkshopBooking): string =>
   [
-    fillText(workshopEmail.plainTextTitle, { bookingId: booking.bookingId }),
+    workshopEmail.plainTextTitle,
     "",
     `${emailLabels.fullName}: ${booking.name}`,
     `${emailLabels.email}: ${booking.email}`,
@@ -483,7 +479,6 @@ export const getWorkshopBookingEmailTemplate = (
   const isAdmin = audience === "admin";
   const vars = {
     format: booking.workshopFormat,
-    bookingId: booking.bookingId,
     name: booking.name,
   };
 
@@ -496,7 +491,6 @@ export const getWorkshopBookingEmailTemplate = (
     greetingName: booking.name,
     introHtml: fillHtml(isAdmin ? workshopEmail.introAdmin : workshopEmail.introClient, vars),
     metrics: [
-      { label: workshopEmail.metricBookingId, value: booking.bookingId },
       { label: workshopEmail.metricSession, value: booking.workshopFormat },
     ],
     sectionTitle: workshopEmail.sectionTitle,

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { emailService } from "@/services/email";
 import { extractOrderSecurityMetadata, getOrderFromPayload } from "@/lib/orders";
-import { formatReferenceId, resolveServerSequence } from "@/lib/reference-id";
 import {
   consumeGuardNonce,
   isHoneypotTriggered,
@@ -87,13 +86,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const seq = await resolveServerSequence("ORD");
-    order.id = formatReferenceId(order.customerName, order.phoneNumber, "ORD", seq);
-
     const emailResult = await emailService.sendOrderConfirmation(order);
     if (!emailResult.success) {
       return NextResponse.json(
-        { error: "Order confirmation email is not connected. Please contact the studio." },
+        { error: "Order confirmation email is not connected. Please contact Sumaira Arts." },
         { status: 503 },
       );
     }
@@ -101,8 +97,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        orderId: order.id,
-        sequence: seq,
         message: "Artwork request received and confirmation email sent successfully.",
         simulated: emailResult.simulated ?? false,
       },

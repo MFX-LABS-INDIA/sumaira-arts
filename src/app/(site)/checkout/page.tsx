@@ -14,7 +14,6 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearCart } from "@/store/cartSlice";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { formatPrice } from "@/lib/format";
-import { formatReferenceId } from "@/lib/reference-id";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import type { Order } from "@/types/store";
@@ -77,11 +76,8 @@ export default function CheckoutPage() {
 
     const parsedPhone = parsePhoneNumberFromString(phone.trim(), country.code);
     const fullPhone = parsedPhone?.number ?? `+${country.dialCode} ${phone.trim()}`;
-    // Provisional id only; the server assigns the final, unique reference.
-    const orderId = formatReferenceId(name.trim(), fullPhone, "ORD", 1);
 
     const orderData: Order = {
-      id: orderId,
       customerName: name.trim(),
       email: email.trim(),
       phoneNumber: fullPhone,
@@ -113,26 +109,16 @@ export default function CheckoutPage() {
         return;
       }
 
-      const responseData = (await emailResponse.json().catch(() => ({}))) as {
-        orderId?: string;
-      };
-      const finalOrder: Order = {
-        ...orderData,
-        id: typeof responseData.orderId === "string" && responseData.orderId
-          ? responseData.orderId
-          : orderId,
-      };
-
       try {
         const storedOrders = localStorage.getItem("sumaira-arts-orders");
         const existing = storedOrders ? JSON.parse(storedOrders) : [];
-        localStorage.setItem("sumaira-arts-orders", JSON.stringify([finalOrder, ...existing]));
+        localStorage.setItem("sumaira-arts-orders", JSON.stringify([orderData, ...existing]));
         window.dispatchEvent(new Event("sumaira-orders-updated"));
       } catch (error) {
         console.warn("Could not cache order history in this browser.", error);
       }
 
-      setOrderSuccess(finalOrder);
+      setOrderSuccess(orderData);
       dispatch(clearCart());
     } catch (err) {
       console.error("Order submission error:", err);
@@ -162,11 +148,10 @@ export default function CheckoutPage() {
           </p>
 
           <div className="mt-6 rounded-card bg-ice/50 p-4 text-left text-xs text-steel space-y-1.5 border border-light">
-            <p><strong>Order ID:</strong> <span className="font-mono">{orderSuccess.id}</span></p>
             <p><strong>Confirmation sent to:</strong> {orderSuccess.email}</p>
             <p><strong>Mobile number:</strong> {orderSuccess.phoneNumber}</p>
             <p><strong>Request total:</strong> ${orderSuccess.total.toLocaleString()} USD</p>
-            <p>Our studio will contact you after checking artwork availability.</p>
+            <p>Sumaira Arts will contact you after checking artwork availability.</p>
           </div>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">

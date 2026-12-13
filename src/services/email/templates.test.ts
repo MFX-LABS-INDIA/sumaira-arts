@@ -15,7 +15,6 @@ import type { WorkshopBooking } from "@/types/workshop-booking";
 import type { Enquiry } from "@/types/enquiry";
 
 const sampleOrder: Order = {
-  id: "MOID-5664-SA-ORD-001",
   customerName: "Moideen Mashad",
   email: "moideen@example.com",
   phoneNumber: "+91 9544345664",
@@ -39,7 +38,6 @@ const sampleOrder: Order = {
 };
 
 const sampleEvent: EventBooking = {
-  bookingId: "MOID-5664-SA-LVE-001",
   submittedAt: "2026-12-13T04:39:00.000Z",
   categoryId: "live-calligraphy-station",
   categoryTitle: "Live Calligraphy Station",
@@ -49,7 +47,6 @@ const sampleEvent: EventBooking = {
 };
 
 const sampleWorkshop: WorkshopBooking = {
-  bookingId: "MOID-5664-SA-WRK-001",
   submittedAt: "2026-12-13T04:39:00.000Z",
   name: "Moideen Mashad",
   email: "moideen@example.com",
