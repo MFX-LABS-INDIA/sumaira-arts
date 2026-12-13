@@ -19,7 +19,6 @@
 export const emailBrand = {
   name: "Sumaira Arts",
   headerTagline: "Art with meaning",
-  headerLocation: "Dubai, UAE",
   adminGreeting: "Hello Sumaira Arts team,",
   clientGreeting: "Dear {name},",
   guestName: "Guest",
@@ -51,8 +50,7 @@ export const emailLabels = {
 
 /* -------------------------------------------------------------------------- */
 /* 1. ARTWORK ORDERS                                                          */
-/* Placeholders: {id} {customerName} {total}                       */
-/*   {artworkItems} (e.g. "2 artwork items")  {items} (e.g. "2 items")        */
+/* Placeholders: {id} {customerName} {total} {artworkItems}                   */
 /* -------------------------------------------------------------------------- */
 export const orderEmail = {
   clientSubject: "Order ID {id} - Artwork Request Received | Sumaira Arts",
@@ -62,7 +60,6 @@ export const orderEmail = {
   eyebrowAdmin: "New Order Request",
   headingClient: "Your artwork request is with us",
   headingAdmin: "New artwork request",
-  subheading: "{items}",
   introClient:
     "Thank you for selecting pieces from Sumaira Arts. We are verifying artwork availability and bespoke framing/shipping options before confirming your order.",
   introAdmin: "A new artwork request ({*id}) was placed by {*customerName}.",
@@ -78,7 +75,7 @@ export const orderEmail = {
   itemQuantity: "Quantity:",
   totalLabel: "Request Total",
   nextSteps:
-    "Your submission is a reservation enquiry — no payment has been charged yet. We will reach out shortly to confirm artwork availability, shipping timeline, and payment details.",
+    "Your request is a reservation enquiry — no payment has been charged yet. We will reach out shortly to confirm artwork availability, shipping timeline, and payment details.",
   buttonLabel: "Browse Gallery",
   plainTextTitle: "Sumaira Arts — Artwork Order Request ({id})",
   plainTextSelected: "Selected Artworks:",
@@ -97,7 +94,7 @@ export const eventEmail = {
   headingAdmin: "New live event request",
   introClient:
     "Thank you for requesting our {*category} experience. Our live events team will reach out shortly to discuss your event date, setup, and customization details.",
-  introAdmin: "A new {*category} request ({*bookingId}) was submitted.",
+  introAdmin: "A new {*category} request ({*bookingId}) has been received.",
   metricBookingId: "Booking ID",
   metricCategory: "Event Category",
   sectionTitle: "Event & Client Details",
@@ -121,7 +118,7 @@ export const workshopEmail = {
   headingAdmin: "New workshop request",
   introClient:
     "Thank you for requesting a calligraphy workshop with Sumaira Arts. We will reach out shortly with upcoming session dates, timing, and material details.",
-  introAdmin: "A new workshop enquiry ({*bookingId}) was submitted.",
+  introAdmin: "A new workshop enquiry ({*bookingId}) has been received.",
   metricBookingId: "Booking ID",
   metricSession: "Workshop Session",
   sectionTitle: "Session & Client Details",
@@ -144,7 +141,6 @@ export const enquiryEmail = {
   eyebrow: "Contact Us Enquiry",
   headingClient: "A conversation worth starting",
   headingAdmin: "New enquiry",
-  subheading: "Sumaira Arts",
   introClient:
     "Thank you for writing to Sumaira Arts. Your contact details have been received, and we will get back to you personally.",
   introAdmin: "{*name} sent a new enquiry through the website.",

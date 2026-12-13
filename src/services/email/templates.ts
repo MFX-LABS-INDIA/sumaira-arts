@@ -41,7 +41,7 @@ interface BrandEmailLayoutOptions {
   preheader: string;
   eyebrow: string;
   heading: string;
-  subheading: string;
+  subheading?: string;
   audience: EmailAudience;
   greetingName?: string;
   introHtml: string;
@@ -206,7 +206,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
                       </a>
                     </td>
                     <td align="right" class="masthead-note" style="vertical-align: middle; color: #3d5a80; font-size: 11px; line-height: 19px; letter-spacing: 0.12em; text-transform: uppercase;">
-                      ${escapeHtml(emailBrand.headerTagline)}<br><span style="letter-spacing: 0; text-transform: none;">${escapeHtml(emailBrand.headerLocation)}</span>
+                      ${escapeHtml(emailBrand.headerTagline)}
                     </td>
                   </tr>
                 </table>
@@ -216,7 +216,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
               <td bgcolor="#1b3a6b" class="email-pad-x email-hero" style="padding: 34px 40px 36px; background: #1b3a6b;">
                 <p style="margin: 0 0 14px; color: #e4cfa8; font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;">${escapeHtml(eyebrow)}</p>
                 <h1 class="email-title" style="margin: 0; color: #ffffff; font-family: ${EMAIL_FONT_FAMILY}; font-size: 36px; line-height: 43px; font-weight: 400; word-wrap: break-word; overflow-wrap: anywhere;">${escapeHtml(heading)}</h1>
-                <p style="margin: 16px 0 0; color: #dce5ef; font-size: 14px; line-height: 22px; word-wrap: break-word; overflow-wrap: anywhere;">${escapeHtml(subheading)}</p>
+                ${subheading ? `<p style="margin: 16px 0 0; color: #dce5ef; font-size: 14px; line-height: 22px; word-wrap: break-word; overflow-wrap: anywhere;">${escapeHtml(subheading)}</p>` : ""}
               </td>
             </tr>
             <tr>
@@ -381,7 +381,6 @@ export const getOrderEmailTemplate = (
     id: order.id,
     customerName: order.customerName,
     total: formatCurrency(order.total),
-    items: `${totalPieces} item${totalPieces === 1 ? "" : "s"}`,
     artworkItems: `${totalPieces} artwork item${totalPieces === 1 ? "" : "s"}`,
   };
   const isAdmin = audience === "admin";
@@ -390,7 +389,6 @@ export const getOrderEmailTemplate = (
     preheader: fillText(orderEmail.preheader, vars),
     eyebrow: isAdmin ? orderEmail.eyebrowAdmin : orderEmail.eyebrowClient,
     heading: isAdmin ? orderEmail.headingAdmin : orderEmail.headingClient,
-    subheading: fillText(orderEmail.subheading, vars),
     audience,
     greetingName: order.customerName,
     introHtml: fillHtml(isAdmin ? orderEmail.introAdmin : orderEmail.introClient, vars),
@@ -421,7 +419,6 @@ export const getOrderEmailTemplate = (
 export const getEventBookingPlainText = (booking: EventBooking): string => {
   return [
     fillText(eventEmail.plainTextTitle, { category: booking.categoryTitle, bookingId: booking.bookingId }),
-    "",
     "",
     `${emailLabels.fullName}: ${booking.name}`,
     `${emailLabels.email}: ${booking.email}`,
@@ -472,7 +469,6 @@ export const getEventBookingEmailTemplate = (
 export const getWorkshopBookingPlainText = (booking: WorkshopBooking): string =>
   [
     fillText(workshopEmail.plainTextTitle, { bookingId: booking.bookingId }),
-    "",
     "",
     `${emailLabels.fullName}: ${booking.name}`,
     `${emailLabels.email}: ${booking.email}`,
@@ -539,7 +535,6 @@ export const getEnquiryEmailTemplate = (
     preheader: fillText(isAdmin ? enquiryEmail.preheaderAdmin : enquiryEmail.preheaderClient, vars),
     eyebrow: enquiryEmail.eyebrow,
     heading: isAdmin ? enquiryEmail.headingAdmin : enquiryEmail.headingClient,
-    subheading: fillText(enquiryEmail.subheading, vars),
     audience,
     greetingName: enquiry.name,
     introHtml: fillHtml(isAdmin ? enquiryEmail.introAdmin : enquiryEmail.introClient, vars),
