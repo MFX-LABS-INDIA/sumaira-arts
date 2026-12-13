@@ -11,6 +11,7 @@ import { WORKSHOP_FORMATS } from "@/types/workshop-booking";
 export function WorkshopBookingSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalFormat, setModalFormat] = useState<string>("");
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -69,7 +70,8 @@ export function WorkshopBookingSection() {
 
       <FormDrawer
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => { setIsModalOpen(false); setIsSubmitted(false); }}
+        success={isSubmitted}
         title="Book a Workshop"
         subtitle="Dubai studio, onsite UAE, or online live sessions"
         icon={<Calendar className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />}
@@ -78,6 +80,8 @@ export function WorkshopBookingSection() {
           <WorkshopBookingForm
             initialFormat={modalFormat || undefined}
             idPrefix="ws-modal"
+            onSuccess={() => setIsSubmitted(true)}
+            onClose={() => { setIsModalOpen(false); setIsSubmitted(false); }}
           />
         )}
       </FormDrawer>

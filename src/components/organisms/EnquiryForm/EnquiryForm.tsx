@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { ModalFooter, modalPrimaryButtonClass } from "@/components/molecules/ModalFooter";
 import Link from "next/link";
 import { FormSecurityFields } from "@/components/atoms/FormSecurityFields";
+import { TimedFormMessage } from "@/components/atoms/TimedFormMessage";
+import { FormSuccess } from "@/components/atoms/FormSuccess";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import { idleForm } from "@/lib/forms";
@@ -13,9 +15,17 @@ const fieldClassName =
   "h-11 w-full rounded-control border border-light bg-white px-3.5 text-sm text-deep transition-all duration-200 hover:border-brand/50 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none sm:h-12";
 const labelClassName = "mb-1.5 block text-xs font-medium uppercase tracking-caps text-steel";
 
-export function EnquiryForm() {
+export function EnquiryForm({ onSuccess, onClose }: { onSuccess?: () => void; onClose?: () => void }) {
   const [formState, formAction, isPending] = useActionState(submitEnquiry, idleForm);
   const { country, selectCountry } = useCountryDetection();
+
+  useEffect(() => {
+    if (formState.status === "success") onSuccess?.();
+  }, [formState.status, onSuccess]);
+
+  if (formState.status === "success") {
+    return <FormSuccess message={formState.message} onClose={onClose ?? (() => undefined)} />;
+  }
 
   return (
     <form action={formAction} className="relative flex min-h-0 flex-1 flex-col">
@@ -89,11 +99,9 @@ export function EnquiryForm() {
       {formState.message && (
         <p
           role={formState.status === "error" ? "alert" : "status"}
-          className={`text-sm leading-relaxed ${
-            formState.status === "success" ? "text-brand" : "text-deep"
-          }`}
+          className="text-sm leading-relaxed text-deep"
         >
-          {formState.message}
+          <TimedFormMessage key={formState.message} message={formState.message} />
         </p>
       )}
 
@@ -102,10 +110,10 @@ export function EnquiryForm() {
       <ModalFooter>
         <button
           type="submit"
-          disabled={isPending || formState.status === "success"}
+          disabled={isPending}
           className={modalPrimaryButtonClass}
         >
-          {isPending ? "Sending..." : formState.status === "success" ? "Enquiry sent" : "Send enquiry"}
+          {isPending ? "Sending..." : "Send enquiry"}
         </button>
       </ModalFooter>
     </form>

@@ -52,6 +52,7 @@ interface BrandEmailLayoutOptions {
   callout?: CalloutBlock;
   nextSteps?: string;
   primaryLink?: { label: string; href: string };
+  showNextSteps?: boolean;
 }
 
 const escapeHtml = (value: string): string =>
@@ -137,7 +138,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
   const {
     preheader, eyebrow, heading, subheading, audience, greetingName, introHtml,
     metrics = [], sectionTitle, detailRows, middleHtml = "", callout,
-    nextSteps: nextStepsText, primaryLink,
+    nextSteps: nextStepsText, primaryLink, showNextSteps = false,
   } = options;
   const isAdmin = audience === "admin";
   const greetingLine = isAdmin
@@ -246,7 +247,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
                 </table>
               </td>
             </tr>` : ""}
-            ${isAdmin ? "" : `
+            ${isAdmin || !showNextSteps ? "" : `
             <tr>
               <td class="email-pad-x" style="padding: 0 40px 30px;">
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout: fixed; background: #f3f6fa; border: 1px solid #dce5ef; border-radius: 8px;">
@@ -391,13 +392,6 @@ export const getOrderEmailTemplate = (
     audience,
     greetingName: order.customerName,
     introHtml: fillHtml(isAdmin ? orderEmail.introAdmin : orderEmail.introClient, vars),
-    metrics: [
-      {
-        label: orderEmail.metricTotalItems,
-        value: `${totalPieces} ${totalPieces === 1 ? orderEmail.metricPieceSingular : orderEmail.metricPiecePlural}`,
-      },
-      { label: orderEmail.metricTotal, value: formatCurrency(order.total) },
-    ],
     sectionTitle: orderEmail.sectionTitle,
     detailRows: [
       [emailLabels.customerName, escapeHtml(order.customerName)],
@@ -439,13 +433,9 @@ export const getEventBookingEmailTemplate = (
     preheader: fillText(eventEmail.preheader, vars),
     eyebrow: eventEmail.eyebrow,
     heading: isAdmin ? eventEmail.headingAdmin : eventEmail.headingClient,
-    subheading: booking.categoryTitle,
     audience,
     greetingName: booking.name,
     introHtml: fillHtml(isAdmin ? eventEmail.introAdmin : eventEmail.introClient, vars),
-    metrics: [
-      { label: eventEmail.metricCategory, value: booking.categoryTitle },
-    ],
     sectionTitle: eventEmail.sectionTitle,
     detailRows: [
       [eventEmail.rowCategory, `<strong>${escapeHtml(booking.categoryTitle)}</strong>`],
@@ -486,13 +476,9 @@ export const getWorkshopBookingEmailTemplate = (
     preheader: fillText(workshopEmail.preheader, vars),
     eyebrow: workshopEmail.eyebrow,
     heading: isAdmin ? workshopEmail.headingAdmin : workshopEmail.headingClient,
-    subheading: booking.workshopFormat,
     audience,
     greetingName: booking.name,
     introHtml: fillHtml(isAdmin ? workshopEmail.introAdmin : workshopEmail.introClient, vars),
-    metrics: [
-      { label: workshopEmail.metricSession, value: booking.workshopFormat },
-    ],
     sectionTitle: workshopEmail.sectionTitle,
     detailRows: [
       [workshopEmail.rowSession, `<strong>${escapeHtml(booking.workshopFormat)}</strong>`],
@@ -538,7 +524,6 @@ export const getEnquiryEmailTemplate = (
       [emailLabels.email, mailtoLink(enquiry.email)],
       [emailLabels.mobileNumber, telLink(enquiry.phoneNumber)],
     ],
-    nextSteps: enquiryEmail.nextSteps,
-    primaryLink: { label: enquiryEmail.buttonLabel, href: SITE_URL },
+    showNextSteps: false,
   });
 };

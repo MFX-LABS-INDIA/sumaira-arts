@@ -7,6 +7,7 @@ import { EnquiryForm } from "@/components/organisms/EnquiryForm";
 
 export function ContactDialog() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     const handleContactClick = (event: MouseEvent) => {
@@ -36,12 +37,13 @@ export function ContactDialog() {
   return (
     <FormDrawer
       isOpen={isOpen}
-      onClose={() => setIsOpen(false)}
+      onClose={() => { setIsOpen(false); setIsSubmitted(false); }}
+      success={isSubmitted}
       title="Contact the Studio"
       subtitle="Share your contact details and the studio will be in touch"
       icon={<MessageSquare className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />}
     >
-      {isOpen && <EnquiryForm />}
+      {isOpen && <EnquiryForm onSuccess={() => setIsSubmitted(true)} onClose={() => { setIsOpen(false); setIsSubmitted(false); }} />}
     </FormDrawer>
   );
 }

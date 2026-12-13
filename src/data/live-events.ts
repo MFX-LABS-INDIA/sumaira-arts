@@ -268,7 +268,7 @@ export const liveEventsData = {
     eyebrow: "Reserve Your Date",
     title: "Live Event Booking Request",
     description:
-      "Share your event date, venue, and preferred live calligraphy, engraving, or sketching station. Your request goes directly to Sumaira Arts Studio for availability confirmation.",
+      "Share your event date, venue, and preferred live calligraphy, engraving, or sketching station. Your request goes directly to Sumaira Arts for availability confirmation.",
     assurances: [
       "Instant email confirmation & studio logging",
       "Available across Dubai, Abu Dhabi, Sharjah & GCC",

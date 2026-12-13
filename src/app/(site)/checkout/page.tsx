@@ -7,6 +7,7 @@ import {
 } from "@/components/atoms/FormSecurityFields";
 import { SkeletonImage } from "@/components/atoms/SkeletonImage";
 import { CheckoutPageSkeleton } from "@/components/molecules/PageSkeletons";
+import { ModalFooter } from "@/components/molecules/ModalFooter";
 import { containerClassName } from "@/components/atoms/Container";
 import Link from "next/link";
 import { User, Mail, Phone, ShieldCheck, CheckCircle2, Loader2 } from "lucide-react";
@@ -137,31 +138,23 @@ export default function CheckoutPage() {
   // Success view
   if (orderSuccess) {
     return (
-      <div className="min-h-[80vh] bg-ice/30 py-16 px-4">
-        <div className="mx-auto max-w-xl rounded-card border border-light bg-white p-8 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="h-10 w-10" />
+      <div className="min-h-[80vh] bg-ice/30 px-4 py-16">
+        <div className="mx-auto flex min-h-[28rem] max-w-xl flex-col overflow-hidden rounded-card border border-light bg-white text-center">
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 sm:px-10">
+            <CheckCircle2 className="h-12 w-12 text-emerald-600" aria-hidden="true" />
+            <h1 className="mt-5 font-serif text-2xl font-light text-deep">Request Received</h1>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-steel">
+              Thank you, <strong className="text-deep">{orderSuccess.customerName}</strong>. Your artwork request has been received and our team will get back to you shortly.
+            </p>
           </div>
-          <h1 className="mt-6 font-serif text-3xl font-light text-deep">Request Received</h1>
-          <p className="mt-2 text-sm text-steel">
-            Thank you, <strong className="text-deep">{orderSuccess.customerName}</strong>. Your artwork request is under review.
-          </p>
-
-          <div className="mt-6 rounded-card bg-ice/50 p-4 text-left text-xs text-steel space-y-1.5 border border-light">
-            <p><strong>Confirmation sent to:</strong> {orderSuccess.email}</p>
-            <p><strong>Mobile number:</strong> {orderSuccess.phoneNumber}</p>
-            <p><strong>Request total:</strong> ${orderSuccess.total.toLocaleString()} USD</p>
-            <p>Sumaira Arts will contact you after checking artwork availability.</p>
-          </div>
-
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+          <ModalFooter>
             <Link
               href="/"
-              className="rounded-control bg-brand px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-deep transition-colors"
+              className="inline-flex h-12 w-full items-center justify-center rounded-control bg-brand px-5 text-xs font-semibold uppercase tracking-caps text-white transition-colors hover:bg-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
-              Return to Gallery
+              Return Home
             </Link>
-          </div>
+          </ModalFooter>
         </div>
       </div>
     );

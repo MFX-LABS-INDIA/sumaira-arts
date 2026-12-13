@@ -14,6 +14,7 @@ import {
 export function LiveEventBookingSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalCategory, setModalCategory] = useState<EventCategoryId | "">("");
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -72,7 +73,8 @@ export function LiveEventBookingSection() {
 
       <FormDrawer
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => { setIsModalOpen(false); setIsSubmitted(false); }}
+        success={isSubmitted}
         title="Book Live Event"
         subtitle="Share your contact details and preferred event category"
         icon={<Sparkles className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />}
@@ -82,6 +84,8 @@ export function LiveEventBookingSection() {
             key={modalCategory}
             initialCategory={modalCategory}
             idPrefix="ev-modal"
+            onSuccess={() => setIsSubmitted(true)}
+            onClose={() => { setIsModalOpen(false); setIsSubmitted(false); }}
           />
         )}
       </FormDrawer>

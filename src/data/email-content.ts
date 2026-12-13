@@ -53,21 +53,21 @@ export const emailLabels = {
 /* Placeholders: {customerName} {total} {artworkItems}                        */
 /* -------------------------------------------------------------------------- */
 export const orderEmail = {
-  clientSubject: "Artwork Request Received | Sumaira Arts",
+  clientSubject: "Your Artwork Order Has Been Received | Sumaira Arts",
   adminSubject: "New Artwork Request — {customerName} | Sumaira Arts",
   preheader: "{artworkItems} ({total})",
-  eyebrowClient: "Artwork Request Received",
+  eyebrowClient: "ARTWORK ORDER",
   eyebrowAdmin: "New Artwork Request",
-  headingClient: "Your artwork request is with us",
+  headingClient: "Let's Bring Your Artistic Vision to Life!",
   headingAdmin: "New artwork request",
   introClient:
-    "Thank you for selecting pieces from Sumaira Arts. We are verifying artwork availability and bespoke framing/shipping options before confirming your request.",
+    "Thank you for your artwork order. We’ve received your request, and our team will review the details and get back to you shortly.",
   introAdmin: "A new artwork request was placed by {*customerName}.",
   metricTotalItems: "Total Items",
   metricPieceSingular: "Piece",
   metricPiecePlural: "Pieces",
   metricTotal: "Request Total",
-  sectionTitle: "Client & Delivery Details",
+  sectionTitle: "Client Details",
   itemsTitle: "Selected artworks",
   itemsColumnArtwork: "Artwork",
   itemsColumnAmount: "Amount",
@@ -85,14 +85,14 @@ export const orderEmail = {
 /* Placeholders: {category} {name}                                            */
 /* -------------------------------------------------------------------------- */
 export const eventEmail = {
-  clientSubject: "{category} Request Received | Sumaira Arts",
+  clientSubject: "Your Live Event Enquiry Has Been Received | Sumaira Arts",
   adminSubject: "New {category} Request — {name} | Sumaira Arts",
   preheader: "{category} · {name}",
-  eyebrow: "Live Event Activation",
-  headingClient: "Your event request is with us",
-  headingAdmin: "New live event request",
+  eyebrow: "LIVE EVENT ENQUIRY",
+  headingClient: "Let’s Bring Your Event to Life!",
+  headingAdmin: "New live event enquiry",
   introClient:
-    "Thank you for requesting our {*category} experience. Our live events team will reach out shortly to discuss your event date, setup, and customization details.",
+    "We’ve received your live event request. Our team will review the details and get back to you shortly.",
   introAdmin: "A new {*category} request has been received from {*name}.",
   metricCategory: "Event Category",
   sectionTitle: "Event & Client Details",
@@ -108,14 +108,14 @@ export const eventEmail = {
 /* Placeholders: {format} {name}                                              */
 /* -------------------------------------------------------------------------- */
 export const workshopEmail = {
-  clientSubject: "Workshop Request Received | Sumaira Arts",
+  clientSubject: "Your Workshop Enquiry Has Been Received | Sumaira Arts",
   adminSubject: "New Workshop Request — {format} | Sumaira Arts",
   preheader: "Workshop request — {format}",
-  eyebrow: "Calligraphy & Art Workshops",
-  headingClient: "Your workshop request is with us",
+  eyebrow: "WORKSHOP ENQUIRY",
+  headingClient: "Let's Create Something Together!",
   headingAdmin: "New workshop request",
   introClient:
-    "Thank you for requesting a calligraphy workshop with Sumaira Arts. We will reach out shortly with upcoming session dates, timing, and material details.",
+    "We’ve received your workshop enquiry. Our team will review the details and get back to you shortly.",
   introAdmin: "A new workshop enquiry has been received from {*name}.",
   metricSession: "Workshop Session",
   sectionTitle: "Session & Client Details",
@@ -131,7 +131,7 @@ export const workshopEmail = {
 /* Placeholders: {name} {email}                                    */
 /* -------------------------------------------------------------------------- */
 export const enquiryEmail = {
-  clientSubject: "Enquiry Received | Sumaira Arts",
+  clientSubject: "Your Enquiry Has Been Received | Sumaira Arts",
   adminSubject: "New Contact Us Enquiry — {name} | Sumaira Arts",
   preheaderClient: "Thank you for contacting Sumaira Arts — we've received your enquiry",
   preheaderAdmin: "New Contact Us enquiry from {name} ({email})",
@@ -139,11 +139,8 @@ export const enquiryEmail = {
   headingClient: "A conversation worth starting",
   headingAdmin: "New enquiry",
   introClient:
-    "Thank you for writing to Sumaira Arts. Your contact details have been received, and we will get back to you personally.",
+    "Thank you for contacting Sumaira Arts. We’ve received your details and will get back to you shortly.",
   introAdmin: "{*name} sent a new enquiry through the website.",
   sectionTitle: "Contact Details",
-  nextSteps:
-    "Whether you're commissioning a bespoke calligraphy canvas or planning a private gathering, Sumaira or a team coordinator will follow up with you shortly.",
-  buttonLabel: "Visit Sumaira Arts",
   plainTextTitle: "Sumaira Arts — Contact Us Enquiry",
 };

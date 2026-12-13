@@ -11,7 +11,7 @@ import {
   verifyFormGuard,
   verifySameOriginBrowserRequest,
 } from "@/lib/security/form-guard";
-import { checkSubmissionRateLimit, getTrustedClientIp } from "@/lib/security/rate-limit";
+import { checkSubmissionRateLimit, getRateLimitRetryAfterSeconds, getTrustedClientIp } from "@/lib/security/rate-limit";
 import { validateSafeEmail, validateSafeName } from "@/lib/security/sanitize";
 import { emailService } from "@/services/email";
 import type { Enquiry } from "@/types/enquiry";
@@ -93,7 +93,7 @@ export async function submitEnquiry(
     ) {
       return {
         status: "error",
-        message: "Please wait a few minutes before submitting another enquiry.",
+        message: `Please wait before submitting another enquiry. [wait:${getRateLimitRetryAfterSeconds({ scope: "enquiry", ip: clientIp, email: emailCheck.value, phone: parsedPhone.number })}]`,
       };
     }
 

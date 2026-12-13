@@ -15,6 +15,7 @@ interface FormDrawerProps {
   icon?: ReactNode;
   children: ReactNode;
   bodyClassName?: string;
+  success?: boolean;
 }
 
 export function FormDrawer({
@@ -25,6 +26,7 @@ export function FormDrawer({
   icon,
   children,
   bodyClassName = "flex min-h-0 flex-1 flex-col",
+  success = false,
 }: FormDrawerProps) {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const titleId = useId();
@@ -66,7 +68,7 @@ export function FormDrawer({
             : "pointer-events-none invisible translate-x-full md:translate-x-0 md:scale-95 md:opacity-0"
         }`}
       >
-        <div className="modal-header">
+        {!success && <div className="modal-header">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               {icon}
@@ -90,7 +92,7 @@ export function FormDrawer({
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
-        </div>
+        </div>}
 
         <div data-lenis-prevent className={bodyClassName}>
           {children}

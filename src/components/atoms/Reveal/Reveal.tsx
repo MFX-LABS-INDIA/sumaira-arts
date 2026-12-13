@@ -17,7 +17,12 @@ export function Reveal({
 }) {
   const style = delay ? ({ "--reveal-delay": `${delay}ms` } as CSSProperties) : undefined;
   return (
-    <div data-reveal="" style={style} className={className}>
+    <div
+      data-reveal=""
+      suppressHydrationWarning
+      style={style}
+      className={className}
+    >
       {children}
     </div>
   );

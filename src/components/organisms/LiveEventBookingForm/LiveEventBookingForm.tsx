@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { ModalFooter, modalPrimaryButtonClass, modalSecondaryButtonClass } from "@/components/molecules/ModalFooter";
+import { useActionState, useEffect, useState } from "react";
+import { ModalFooter, modalPrimaryButtonClass } from "@/components/molecules/ModalFooter";
+import { FormSuccess } from "@/components/atoms/FormSuccess";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Check, CheckCircle2, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { FormSecurityFields } from "@/components/atoms/FormSecurityFields";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
@@ -94,11 +94,15 @@ function EventCategoryGrid({
 interface LiveEventBookingFormProps {
   initialCategory?: EventCategoryId | "";
   idPrefix?: string;
+  onSuccess?: () => void;
+  onClose?: () => void;
 }
 
 export function LiveEventBookingForm({
   initialCategory = "",
   idPrefix = "ev",
+  onSuccess,
+  onClose,
 }: LiveEventBookingFormProps) {
   const [formState, formAction, isPending] = useActionState(
     submitEventBooking,
@@ -107,46 +111,17 @@ export function LiveEventBookingForm({
   const { country, selectCountry } = useCountryDetection();
   const [category, setCategory] = useState<EventCategoryId | "">(initialCategory);
   const [categoryError, setCategoryError] = useState("");
-  const [resetKey, setResetKey] = useState(0);
+
+  useEffect(() => {
+    if (formState.status === "success") onSuccess?.();
+  }, [formState.status, onSuccess]);
 
   if (formState.status === "success") {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto bg-ice/50 p-6 text-center sm:p-8">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-          </div>
-          <h3 className="mt-4 font-serif text-xl font-normal text-deep sm:text-2xl">
-            Request Received
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-steel sm:text-sm">
-            {formState.message}
-          </p>
-        </div>
-        <ModalFooter>
-          <button
-            type="button"
-            onClick={() => setResetKey((k) => k + 1)}
-            className={modalSecondaryButtonClass}
-          >
-            <RotateCcw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-180" />
-            Submit Another
-          </button>
-          <Link
-            href="/products"
-            className={modalPrimaryButtonClass}
-          >
-            Browse Artworks
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </ModalFooter>
-      </div>
-    );
+    return <FormSuccess message={formState.message} onClose={onClose ?? (() => undefined)} />;
   }
 
   return (
     <form
-      key={resetKey}
       action={formAction}
       onSubmit={(event) => {
         if (!category) {

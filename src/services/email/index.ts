@@ -78,10 +78,9 @@ class EmailService {
   async sendOrderConfirmation(
     order: Order,
   ): Promise<{ success: boolean; simulated?: boolean }> {
-    const { fromName, fromEmail, adminEmail, bccEmails } = this.getSenderIdentity();
+    const { fromName, fromEmail, adminEmail } = this.getSenderIdentity();
     const transporter = this.getTransporter();
     const safeEmail = sanitizeEmailHeader(order.email, 254);
-    const safeCustomerName = sanitizeEmailHeader(order.customerName, 120);
 
     if (!transporter) {
       console.warn("[SIMULATED EMAIL] SMTP is not configured; no email was sent.");
@@ -100,27 +99,6 @@ class EmailService {
         text: getOrderPlainText(order),
       });
 
-      if (adminEmail) {
-        try {
-          await transporter.sendMail({
-            from: `"${fromName}" <${fromEmail}>`,
-            to: adminEmail,
-            bcc: bccEmails,
-            replyTo: safeEmail,
-            subject: sanitizeEmailHeader(
-              fillText(orderEmail.adminSubject, { customerName: safeCustomerName }),
-            ),
-            html: getOrderEmailTemplate(order, "admin"),
-            text: getOrderPlainText(order),
-          });
-        } catch (adminError) {
-          console.warn(
-            "[EMAIL SERVICE] Admin notification for order failed:",
-            adminError instanceof Error ? adminError.name : "Unknown error",
-          );
-        }
-      }
-
       return { success: true };
     } catch (error) {
       console.error(
@@ -133,23 +111,10 @@ class EmailService {
 
   async sendEnquiry(enquiry: Enquiry): Promise<boolean> {
     const transporter = this.getTransporter();
-    const { fromName, fromEmail, adminEmail, bccEmails } = this.getSenderIdentity();
-    if (!transporter || !adminEmail) return false;
+    const { fromName, fromEmail, adminEmail } = this.getSenderIdentity();
+    if (!transporter) return false;
 
     const safeEmail = sanitizeEmailHeader(enquiry.email, 254);
-    const safeName = sanitizeEmailHeader(enquiry.name, 120);
-
-    await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: adminEmail,
-      bcc: bccEmails,
-      replyTo: safeEmail,
-      subject: sanitizeEmailHeader(
-        fillText(enquiryEmail.adminSubject, { name: safeName }),
-      ),
-      html: getEnquiryEmailTemplate(enquiry, "admin"),
-      text: getEnquiryPlainText(enquiry),
-    });
 
     try {
       await transporter.sendMail({
@@ -172,23 +137,11 @@ class EmailService {
 
   async sendEventBooking(booking: EventBooking): Promise<boolean> {
     const transporter = this.getTransporter();
-    const { fromName, fromEmail, adminEmail, bccEmails } = this.getSenderIdentity();
-    if (!transporter || !adminEmail) return false;
+    const { fromName, fromEmail, adminEmail } = this.getSenderIdentity();
+    if (!transporter) return false;
 
     const safeEmail = sanitizeEmailHeader(booking.email, 254);
     const safeCategory = sanitizeEmailHeader(booking.categoryTitle, 80);
-
-    await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: adminEmail,
-      bcc: bccEmails,
-      replyTo: safeEmail,
-      subject: sanitizeEmailHeader(
-        fillText(eventEmail.adminSubject, { category: safeCategory }),
-      ),
-      html: getEventBookingEmailTemplate(booking, "admin"),
-      text: getEventBookingPlainText(booking),
-    });
 
     try {
       await transporter.sendMail({
@@ -213,23 +166,10 @@ class EmailService {
 
   async sendWorkshopBooking(booking: WorkshopBooking): Promise<boolean> {
     const transporter = this.getTransporter();
-    const { fromName, fromEmail, adminEmail, bccEmails } = this.getSenderIdentity();
-    if (!transporter || !adminEmail) return false;
+    const { fromName, fromEmail, adminEmail } = this.getSenderIdentity();
+    if (!transporter) return false;
 
     const safeEmail = sanitizeEmailHeader(booking.email, 254);
-    const safeFormat = sanitizeEmailHeader(booking.workshopFormat, 80);
-
-    await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: adminEmail,
-      bcc: bccEmails,
-      replyTo: safeEmail,
-      subject: sanitizeEmailHeader(
-        fillText(workshopEmail.adminSubject, { format: safeFormat }),
-      ),
-      html: getWorkshopBookingEmailTemplate(booking, "admin"),
-      text: getWorkshopBookingPlainText(booking),
-    });
 
     try {
       await transporter.sendMail({

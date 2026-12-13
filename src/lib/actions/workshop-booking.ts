@@ -11,7 +11,7 @@ import {
   verifyFormGuard,
   verifySameOriginBrowserRequest,
 } from "@/lib/security/form-guard";
-import { checkSubmissionRateLimit, getTrustedClientIp } from "@/lib/security/rate-limit";
+import { checkSubmissionRateLimit, getRateLimitRetryAfterSeconds, getTrustedClientIp } from "@/lib/security/rate-limit";
 import { validateSafeEmail, validateSafeName } from "@/lib/security/sanitize";
 import { emailService } from "@/services/email";
 import {
@@ -105,7 +105,7 @@ export async function submitWorkshopBooking(
     ) {
       return {
         status: "error",
-        message: "Please wait a few minutes before submitting another workshop request.",
+        message: `Please wait before submitting another workshop request. [wait:${getRateLimitRetryAfterSeconds({ scope: "workshop-booking", ip: clientIp, email: emailCheck.value, phone: parsedPhone.number })}]`,
       };
     }
 

@@ -147,6 +147,31 @@ export function checkSubmissionRateLimit({
   return false;
 }
 
+/** Returns the longest active retry window for a submission identity. */
+export function getRateLimitRetryAfterSeconds({
+  scope,
+  ip,
+  email,
+  phone,
+}: Pick<RateLimitCheckOptions, "scope" | "ip" | "email" | "phone">): number {
+  const now = Date.now();
+  const normalizedIp = ip || "unknown";
+  const normalizedEmail = email?.trim().toLowerCase();
+  const normalizedPhone = phone?.replace(/\D/g, "");
+  const keys = [
+    `burst:${scope}:${normalizedIp}`,
+    `scope:${scope}:${normalizedIp}`,
+    `global:${normalizedIp}`,
+    normalizedEmail ? `email:${normalizedEmail}` : "",
+    normalizedPhone && normalizedPhone.length >= 6 ? `phone:${normalizedPhone}` : "",
+    normalizedEmail && normalizedPhone
+      ? `dup:${scope}:${normalizedEmail}:${normalizedPhone}`
+      : "",
+  ].filter(Boolean);
+  const resetAt = keys.reduce((latest, key) => Math.max(latest, buckets.get(key)?.resetAt ?? 0), now);
+  return Math.max(1, Math.ceil((resetAt - now) / 1000));
+}
+
 /** Resets all rate-limit buckets (used in automated unit tests). */
 export function resetRateLimitBuckets(): void {
   buckets.clear();
