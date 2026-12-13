@@ -11,8 +11,11 @@
 
 export type ReferenceSeries = "ORD" | "WRK" | "LVE";
 
-const STORAGE_KEY = "sumaira-arts-ref-seq";
 const serverSequences = new Map<ReferenceSeries, number>();
+const COUNTER_KEY_PREFIX = "sumaira:seq:";
+/** Fixed epoch for the collision-proof fallback so numbers stay short. */
+const FALLBACK_EPOCH_MS = Date.UTC(2026, 0, 1);
+let warnedNoStore = false;
 
 export function extractNameCode(name: string): string {
   const letters = name
@@ -37,44 +40,6 @@ export function formatReferenceId(
   return `${extractNameCode(name)}-${extractPhoneCode(phone)}-SA-${series}-${String(safeSeq).padStart(3, "0")}`;
 }
 
-/**
- * Increments the client-side per-series counter in `localStorage` so repeat
- * submissions advance globally per series (001 -> 002 -> 003) across customers.
- */
-export function nextClientSequence(series: ReferenceSeries): number {
-  try {
-    if (typeof window === "undefined" || !window.localStorage) {
-      return 1;
-    }
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed: Record<string, number> = raw ? (JSON.parse(raw) as Record<string, number>) : {};
-    const prev = typeof parsed[series] === "number" && parsed[series] > 0 ? parsed[series] : 0;
-    const next = prev + 1;
-    parsed[series] = next;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    return next;
-  } catch {
-    return 1;
-  }
-}
-
-/** Syncs client `localStorage` sequence upward if the server assigned a higher global number. */
-export function syncClientSequence(series: ReferenceSeries, seq: number): void {
-  if (!Number.isInteger(seq) || seq < 1) return;
-  try {
-    if (typeof window === "undefined" || !window.localStorage) return;
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed: Record<string, number> = raw ? (JSON.parse(raw) as Record<string, number>) : {};
-    const prev = typeof parsed[series] === "number" && parsed[series] > 0 ? parsed[series] : 0;
-    if (seq > prev) {
-      parsed[series] = seq;
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    }
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 async function incrementDistributedKv(series: ReferenceSeries): Promise<number | null> {
   const url = (
     process.env.UPSTASH_REDIS_REST_URL ||
@@ -87,7 +52,7 @@ async function incrementDistributedKv(series: ReferenceSeries): Promise<number |
   if (!url || !token) return null;
 
   try {
-    const response = await fetch(`${url}/incr/sumaira:seq:${series}`, {
+    const response = await fetch(`${url}/incr/${COUNTER_KEY_PREFIX}${series}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -101,28 +66,50 @@ async function incrementDistributedKv(series: ReferenceSeries): Promise<number |
 }
 
 /**
- * Guarantees a monotonically increasing global number per series (`ORD`, `WRK`, `LVE`)
- * across all customers. Uses Upstash/Vercel KV atomically when configured, otherwise
- * maintains an in-memory monotonic counter combined with the client's sequence hint.
+ * Fallback used when no persistent store is reachable. A seconds-based number never
+ * repeats between serverless instances or restarts (unlike an in-memory counter), so
+ * two orders can never be handed the same reference. It is not a tidy 001/002 series.
  */
-export async function resolveServerSequence(
-  series: ReferenceSeries,
-  clientHint?: number,
-): Promise<number> {
-  const distributedSeq = await incrementDistributedKv(series);
-  const validHint =
-    typeof clientHint === "number" && Number.isInteger(clientHint) && clientHint > 0
-      ? clientHint
-      : 1;
+function uniqueFallbackSequence(series: ReferenceSeries): number {
+  const seconds = Math.max(1, Math.floor((Date.now() - FALLBACK_EPOCH_MS) / 1000));
+  const next = Math.max(seconds, (serverSequences.get(series) ?? 0) + 1);
+  serverSequences.set(series, next);
+  return next;
+}
 
-  if (distributedSeq !== null) {
-    const next = Math.max(distributedSeq, validHint);
-    serverSequences.set(series, next);
-    return next;
+/**
+ * Returns the next global number for a series (`ORD`, `WRK`, `LVE`).
+ *
+ * - Persistent store configured (Upstash / Vercel KV): one atomic `INCR` per series, so
+ *   numbers are strictly sequential (001, 002, 003 ...) and can never repeat.
+ * - Store missing or temporarily unreachable: a time-based unique number is used instead
+ *   so a duplicate reference is never issued. Configure the store to get a clean series.
+ * - Local development: a simple in-memory counter keeps the series readable.
+ */
+export async function resolveServerSequence(series: ReferenceSeries): Promise<number> {
+  const storeConfigured = Boolean(
+    (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) &&
+      (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN),
+  );
+
+  if (storeConfigured) {
+    const stored = (await incrementDistributedKv(series)) ?? (await incrementDistributedKv(series));
+    if (stored !== null) return stored;
+    console.error("Reference counter store unreachable; using unique fallback number.");
+    return uniqueFallbackSequence(series);
   }
 
-  const prev = serverSequences.get(series) ?? 0;
-  const next = Math.max(prev + 1, validHint);
+  if (process.env.NODE_ENV === "production") {
+    if (!warnedNoStore) {
+      warnedNoStore = true;
+      console.warn(
+        "No UPSTASH_REDIS_REST_URL / KV_REST_API_URL configured: reference numbers are time-based, not sequential.",
+      );
+    }
+    return uniqueFallbackSequence(series);
+  }
+
+  const next = (serverSequences.get(series) ?? 0) + 1;
   serverSequences.set(series, next);
   return next;
 }

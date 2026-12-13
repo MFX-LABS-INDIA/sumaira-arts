@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { ModalFooter, modalPrimaryButtonClass, modalSecondaryButtonClass } from "@/components/molecules/ModalFooter";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +10,6 @@ import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import { submitWorkshopBooking } from "@/lib/actions/workshop-booking";
 import { idleForm } from "@/lib/forms";
-import { nextClientSequence } from "@/lib/reference-id";
 import {
   WORKSHOP_SESSION_MODE_CARDS,
   type WorkshopSessionMode,
@@ -114,7 +113,6 @@ export function WorkshopBookingForm({
   );
   const [sessionError, setSessionError] = useState("");
   const [resetKey, setResetKey] = useState(0);
-  const clientSeqRef = useRef<HTMLInputElement>(null);
 
   if (formState.status === "success") {
     return (
@@ -161,15 +159,11 @@ export function WorkshopBookingForm({
           setSessionError("Please select a workshop session.");
           return;
         }
-        if (clientSeqRef.current) {
-          clientSeqRef.current.value = String(nextClientSequence("WRK"));
-        }
       }}
       className="relative flex min-h-0 flex-1 flex-col"
       noValidate={false}
     >
       <FormSecurityFields scope="workshop" />
-      <input ref={clientSeqRef} type="hidden" name="_clientSeq" defaultValue="" />
 
       <div data-lenis-prevent className="subtle-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
         {/* Name */}

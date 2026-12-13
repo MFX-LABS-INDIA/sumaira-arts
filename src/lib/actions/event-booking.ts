@@ -120,11 +120,7 @@ export async function submitEventBooking(
       };
     }
 
-    const clientSeqHint = Number.parseInt(readField(formData, "_clientSeq"), 10);
-    const seq = await resolveServerSequence(
-      "LVE",
-      Number.isFinite(clientSeqHint) ? clientSeqHint : undefined,
-    );
+    const seq = await resolveServerSequence("LVE");
 
     const booking: EventBooking = {
       bookingId: formatReferenceId(nameCheck.value, parsedPhone.number, "LVE", seq),

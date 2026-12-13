@@ -87,14 +87,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const rawClientSeq =
-      typeof payload === "object" && payload !== null && "clientSeq" in payload
-        ? Number((payload as { clientSeq?: unknown }).clientSeq)
-        : Number.NaN;
-    const seq = await resolveServerSequence(
-      "ORD",
-      Number.isInteger(rawClientSeq) && rawClientSeq > 0 ? rawClientSeq : undefined,
-    );
+    const seq = await resolveServerSequence("ORD");
     order.id = formatReferenceId(order.customerName, order.phoneNumber, "ORD", seq);
 
     const emailResult = await emailService.sendOrderConfirmation(order);

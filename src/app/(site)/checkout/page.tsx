@@ -14,11 +14,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearCart } from "@/store/cartSlice";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { formatPrice } from "@/lib/format";
-import {
-  formatReferenceId,
-  nextClientSequence,
-  syncClientSequence,
-} from "@/lib/reference-id";
+import { formatReferenceId } from "@/lib/reference-id";
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { useCountryDetection } from "@/components/molecules/CountrySelect/useCountryDetection";
 import type { Order } from "@/types/store";
@@ -81,8 +77,8 @@ export default function CheckoutPage() {
 
     const parsedPhone = parsePhoneNumberFromString(phone.trim(), country.code);
     const fullPhone = parsedPhone?.number ?? `+${country.dialCode} ${phone.trim()}`;
-    const seq = nextClientSequence("ORD");
-    const orderId = formatReferenceId(name.trim(), fullPhone, "ORD", seq);
+    // Provisional id only; the server assigns the final, unique reference.
+    const orderId = formatReferenceId(name.trim(), fullPhone, "ORD", 1);
 
     const orderData: Order = {
       id: orderId,
@@ -99,7 +95,6 @@ export default function CheckoutPage() {
 
     const requestBody = JSON.stringify({
       order: orderData,
-      clientSeq: seq,
       guardToken,
       honeypots,
     });
@@ -120,11 +115,7 @@ export default function CheckoutPage() {
 
       const responseData = (await emailResponse.json().catch(() => ({}))) as {
         orderId?: string;
-        sequence?: number;
       };
-      if (typeof responseData.sequence === "number") {
-        syncClientSequence("ORD", responseData.sequence);
-      }
       const finalOrder: Order = {
         ...orderData,
         id: typeof responseData.orderId === "string" && responseData.orderId

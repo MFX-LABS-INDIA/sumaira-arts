@@ -117,11 +117,7 @@ export async function submitWorkshopBooking(
       };
     }
 
-    const clientSeqHint = Number.parseInt(readField(formData, "_clientSeq"), 10);
-    const seq = await resolveServerSequence(
-      "WRK",
-      Number.isFinite(clientSeqHint) ? clientSeqHint : undefined,
-    );
+    const seq = await resolveServerSequence("WRK");
 
     const booking: WorkshopBooking = {
       bookingId: formatReferenceId(nameCheck.value, parsedPhone.number, "WRK", seq),

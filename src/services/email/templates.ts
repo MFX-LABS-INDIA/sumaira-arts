@@ -3,6 +3,15 @@ import type { Enquiry } from "@/types/enquiry";
 import type { EventBooking } from "@/types/event-booking";
 import type { WorkshopBooking } from "@/types/workshop-booking";
 import { site } from "@/constants/site";
+import {
+  emailBrand,
+  emailLabels,
+  enquiryEmail,
+  eventEmail,
+  orderEmail,
+  workshopEmail,
+} from "@/data/email-content";
+import { fillText } from "./fill";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -41,8 +50,7 @@ interface BrandEmailLayoutOptions {
   detailRows: Array<[string, string]>;
   middleHtml?: string;
   callout?: CalloutBlock;
-  replyToEmail?: string;
-  nextStepsHtml?: string;
+  nextSteps?: string;
   primaryLink?: { label: string; href: string };
 }
 
@@ -59,6 +67,19 @@ const escapeHtml = (value: string): string =>
     return entities[character];
   });
 
+// Fills {placeholders}; {*placeholders} are rendered in bold. All text is HTML-escaped.
+const fillHtml = (template: string, vars: Record<string, string | number>): string =>
+  escapeHtml(template).replace(/\{(\*?)(\w+)\}/g, (_match, star: string, key: string) => {
+    const value = escapeHtml(String(vars[key] ?? ""));
+    return star ? `<strong>${value}</strong>` : value;
+  });
+
+const mailtoLink = (email: string): string =>
+  `<a href="mailto:${encodeURIComponent(email)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(email)}</a>`;
+
+const telLink = (phone: string): string =>
+  `<a href="tel:${escapeHtml(phone)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(phone)}</a>`;
+
 const formatMultilineHtml = (value: string): string =>
   escapeHtml(value).replace(/\r?\n/g, "<br />");
 
@@ -67,14 +88,6 @@ const formatCurrency = (amount: number): string =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })} USD`;
-
-function formatDubaiDateTime(value: string | Date, timeZone: string = "Asia/Dubai"): string {
-  return new Date(value).toLocaleString("en-GB", {
-    timeZone,
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 
 // Tables and inline styles keep the essential layout usable without embedded CSS.
 function renderEmailButton(label: string, href: string): string {
@@ -124,18 +137,13 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
   const {
     preheader, eyebrow, heading, subheading, audience, greetingName, introHtml,
     metrics = [], sectionTitle, detailRows, middleHtml = "", callout,
-    replyToEmail, nextStepsHtml, primaryLink,
+    nextSteps: nextStepsText, primaryLink,
   } = options;
   const isAdmin = audience === "admin";
   const greetingLine = isAdmin
-    ? "Hello studio team,"
-    : `Dear ${escapeHtml(greetingName || "Guest")},`;
-  const action = isAdmin
-    ? replyToEmail && { label: "Reply to client", href: `mailto:${encodeURIComponent(replyToEmail)}` }
-    : primaryLink;
-  const nextSteps = isAdmin
-    ? "Review the details above and reply to the client to discuss availability and next steps."
-    : nextStepsHtml || "Our Dubai studio will review your request and contact you using the details you shared.";
+    ? escapeHtml(emailBrand.adminGreeting)
+    : fillHtml(emailBrand.clientGreeting, { name: greetingName || emailBrand.guestName });
+  const nextSteps = escapeHtml(nextStepsText || emailBrand.defaultNextSteps);
 
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -145,7 +153,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
     <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
     <meta name="color-scheme" content="light">
     <meta name="supported-color-schemes" content="light">
-    <title>${escapeHtml(heading)} | Sumaira Arts</title>
+    <title>${escapeHtml(heading)} | ${escapeHtml(emailBrand.name)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -194,11 +202,11 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
                   <tr>
                     <td width="128" style="vertical-align: middle;">
                       <a href="${SITE_URL}" style="text-decoration: none; color: #1b3a6b;">
-                        <img src="${BRAND_LOGO_URL}" alt="Sumaira Arts" width="112" height="70" style="display: block; width: 112px; height: 70px; color: #1b3a6b; font-size: 14px;">
+                        <img src="${BRAND_LOGO_URL}" alt="${escapeHtml(emailBrand.name)}" width="112" height="70" style="display: block; width: 112px; height: 70px; color: #1b3a6b; font-size: 14px;">
                       </a>
                     </td>
                     <td align="right" class="masthead-note" style="vertical-align: middle; color: #3d5a80; font-size: 11px; line-height: 19px; letter-spacing: 0.12em; text-transform: uppercase;">
-                      Art with meaning<br><span style="letter-spacing: 0; text-transform: none;">Dubai, UAE</span>
+                      ${escapeHtml(emailBrand.headerTagline)}<br><span style="letter-spacing: 0; text-transform: none;">${escapeHtml(emailBrand.headerLocation)}</span>
                     </td>
                   </tr>
                 </table>
@@ -238,34 +246,35 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
                 </table>
               </td>
             </tr>` : ""}
+            ${isAdmin ? "" : `
             <tr>
               <td class="email-pad-x" style="padding: 0 40px 30px;">
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout: fixed; background: #f3f6fa; border: 1px solid #dce5ef; border-radius: 8px;">
                   <tr><td class="email-panel" style="padding: 24px;">
-                    <h2 style="margin: 0 0 10px; color: #1b3a6b; font-size: 18px; line-height: 25px; font-weight: 700;">${isAdmin ? "Continue the conversation" : "What happens next"}</h2>
+                    <h2 style="margin: 0 0 10px; color: #1b3a6b; font-size: 18px; line-height: 25px; font-weight: 700;">${escapeHtml(emailBrand.nextStepsHeading)}</h2>
                     <p style="margin: 0; color: #3d5a80; font-size: 14px; line-height: 24px;">${nextSteps}</p>
-                    ${action ? renderEmailButton(action.label, action.href) : ""}
+                    ${primaryLink ? renderEmailButton(primaryLink.label, primaryLink.href) : ""}
                   </td></tr>
                 </table>
               </td>
-            </tr>
+            </tr>`}
             <tr>
               <td class="email-pad-x" style="padding: 0 40px 30px;">
-                ${isAdmin ? `<p style="margin: 0; color: #3d5a80; font-size: 12px; line-height: 20px;">Studio notification &middot; Sumaira Arts Website</p>` : `
-                <p style="margin: 0; color: #3d5a80; font-size: 14px; line-height: 23px;">With appreciation,</p>
-                <p style="margin: 4px 0 0; color: #1b3a6b; font-family: ${EMAIL_FONT_FAMILY}; font-size: 21px; line-height: 28px; font-weight: 600;">Sumaira Arts Studio</p>`}
+                ${isAdmin ? `<p style="margin: 0; color: #3d5a80; font-size: 12px; line-height: 20px;">${escapeHtml(emailBrand.adminFooterNote)}</p>` : `
+                <p style="margin: 0; color: #3d5a80; font-size: 14px; line-height: 23px;">${escapeHtml(emailBrand.signOffLine)}</p>
+                <p style="margin: 4px 0 0; color: #1b3a6b; font-family: ${EMAIL_FONT_FAMILY}; font-size: 21px; line-height: 28px; font-weight: 600;">${escapeHtml(emailBrand.signOffName)}</p>`}
               </td>
             </tr>
           </table>
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 640px; table-layout: fixed; margin: 0 auto;">
             <tr>
               <td align="center" style="padding: 26px 20px 0;">
-                <p style="margin: 0; color: #1b3a6b; font-size: 12px; line-height: 20px; font-weight: 700; letter-spacing: 0.1em;">SUMAIRA ARTS</p>
-                <p style="margin: 6px 0 12px; color: #3d5a80; font-size: 12px; line-height: 20px;">Calligraphy, art &amp; meaningful experiences.</p>
+                <p style="margin: 0; color: #1b3a6b; font-size: 12px; line-height: 20px; font-weight: 700; letter-spacing: 0.1em;">${escapeHtml(emailBrand.footerName)}</p>
+                <p style="margin: 6px 0 12px; color: #3d5a80; font-size: 12px; line-height: 20px;">${escapeHtml(emailBrand.footerTagline)}</p>
                 <p style="margin: 0; font-size: 12px; line-height: 28px;">
-                  <a href="${SITE_URL}/products" style="display: inline-block; padding: 6px 8px; color: #1b3a6b; text-decoration: underline;">Artworks</a>
-                  <a href="${SITE_URL}/live-events" style="display: inline-block; padding: 6px 8px; color: #1b3a6b; text-decoration: underline;">Live events</a>
-                  <a href="${SITE_URL}/workshops" style="display: inline-block; padding: 6px 8px; color: #1b3a6b; text-decoration: underline;">Workshops</a>
+                  <a href="${SITE_URL}/products" style="display: inline-block; padding: 6px 8px; color: #1b3a6b; text-decoration: underline;">${escapeHtml(emailBrand.footerLinkArtworks)}</a>
+                  <a href="${SITE_URL}/live-events" style="display: inline-block; padding: 6px 8px; color: #1b3a6b; text-decoration: underline;">${escapeHtml(emailBrand.footerLinkLiveEvents)}</a>
+                  <a href="${SITE_URL}/workshops" style="display: inline-block; padding: 6px 8px; color: #1b3a6b; text-decoration: underline;">${escapeHtml(emailBrand.footerLinkWorkshops)}</a>
                 </p>
                 <p style="margin: 4px 0 0; color: #3d5a80; font-size: 12px; line-height: 24px;">
                   <a href="${site.instagram.main}" style="display: inline-block; padding: 6px; color: #3d5a80; text-decoration: underline;">@sumaira_arts</a>
@@ -274,7 +283,7 @@ function renderBrandEmailLayout(options: BrandEmailLayoutOptions): string {
                   &middot;
                   <a href="${site.instagram.workshops}" style="display: inline-block; padding: 6px; color: #3d5a80; text-decoration: underline;">@sumaira_workshops</a>
                 </p>
-                <p style="margin: 12px 0 0; color: #3d5a80; font-size: 11px; line-height: 18px;">${isAdmin ? "A website request for the Sumaira Arts team." : "Sent in response to your request at Sumaira Arts."}</p>
+                <p style="margin: 12px 0 0; color: #3d5a80; font-size: 11px; line-height: 18px;">${escapeHtml(isAdmin ? emailBrand.footerAdminNote : emailBrand.footerClientNote)}</p>
               </td>
             </tr>
           </table>
@@ -301,17 +310,16 @@ export const getOrderPlainText = (order: Order): string => {
     .join("\n");
 
   return [
-    `Sumaira Arts — Artwork Order Request (${order.id})`,
+    fillText(orderEmail.plainTextTitle, { id: order.id }),
     "",
-    `Date & Time: ${formatDubaiDateTime(order.orderDate)} (Dubai)`,
-    `Customer Name: ${order.customerName}`,
-    `Email: ${order.email}`,
-    `Mobile Number: ${order.phoneNumber}`,
+    `${emailLabels.customerName}: ${order.customerName}`,
+    `${emailLabels.email}: ${order.email}`,
+    `${emailLabels.mobileNumber}: ${order.phoneNumber}`,
     "",
-    "Selected Artworks:",
+    orderEmail.plainTextSelected,
     itemsText,
     "",
-    `Request Total: ${formatCurrency(order.total)}`,
+    `${orderEmail.totalLabel}: ${formatCurrency(order.total)}`,
   ].join("\n");
 };
 
@@ -320,7 +328,6 @@ export const getOrderEmailTemplate = (
   audience: EmailAudience = "client",
 ): string => {
   const totalPieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
-  const formattedDate = formatDubaiDateTime(order.orderDate);
 
   const itemsHtml = order.items
     .map(
@@ -333,7 +340,7 @@ export const getOrderEmailTemplate = (
             <div style="margin-top: 3px; font-size: 12px; line-height: 19px; color: #3d5a80;">
               ${escapeHtml(item.category)}
             </div>
-            <div style="margin-top: 3px; font-size: 12px; line-height: 19px; color: #3d5a80;">Quantity: ${item.quantity}</div>
+            <div style="margin-top: 3px; font-size: 12px; line-height: 19px; color: #3d5a80;">${escapeHtml(orderEmail.itemQuantity)} ${item.quantity}</div>
           </td>
           <td class="item-cell" style="padding: 16px; ${
             idx < order.items.length - 1 ? "border-bottom: 1px solid #dce8f5;" : ""
@@ -347,19 +354,19 @@ export const getOrderEmailTemplate = (
   const itemsTableHtml = `
     <tr>
       <td class="email-pad-x" style="padding: 0 40px 28px;">
-        <h2 style="margin: 0 0 12px; color: #0d182a; font-size: 17px; line-height: 24px; font-weight: 700;">Selected artworks</h2>
-        <table aria-label="Selected artworks" width="100%" cellspacing="0" cellpadding="0" style="table-layout: fixed; border-collapse: separate; word-wrap: break-word; overflow-wrap: anywhere; border: 1px solid #cde1f2; border-radius: 8px; overflow: hidden; background: #ffffff;">
+        <h2 style="margin: 0 0 12px; color: #0d182a; font-size: 17px; line-height: 24px; font-weight: 700;">${escapeHtml(orderEmail.itemsTitle)}</h2>
+        <table aria-label="${escapeHtml(orderEmail.itemsTitle)}" width="100%" cellspacing="0" cellpadding="0" style="table-layout: fixed; border-collapse: separate; word-wrap: break-word; overflow-wrap: anywhere; border: 1px solid #cde1f2; border-radius: 8px; overflow: hidden; background: #ffffff;">
           <thead>
             <tr style="background: #ebf1fa;">
-              <th scope="col" width="62%" class="item-cell item-title" style="padding: 12px 16px; color: #1b3a6b; font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.03em; text-align: left; text-transform: uppercase;">Artwork</th>
-              <th scope="col" width="38%" class="item-cell item-amount" style="padding: 12px 16px; color: #1b3a6b; font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.03em; text-align: right; text-transform: uppercase;">Amount</th>
+              <th scope="col" width="62%" class="item-cell item-title" style="padding: 12px 16px; color: #1b3a6b; font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.03em; text-align: left; text-transform: uppercase;">${escapeHtml(orderEmail.itemsColumnArtwork)}</th>
+              <th scope="col" width="38%" class="item-cell item-amount" style="padding: 12px 16px; color: #1b3a6b; font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.03em; text-align: right; text-transform: uppercase;">${escapeHtml(orderEmail.itemsColumnAmount)}</th>
             </tr>
           </thead>
           <tbody>${itemsHtml}</tbody>
           <tfoot>
             <tr style="background: #f7fafe;">
               <td class="item-cell" style="padding: 16px; border-top: 1px solid #cde1f2; color: #3d5a80; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: left;">
-                Request Total
+                ${escapeHtml(orderEmail.totalLabel)}
               </td>
               <td class="item-cell item-total" style="padding: 16px; border-top: 1px solid #cde1f2; color: #1b3a6b; font-size: 18px; line-height: 25px; font-weight: 700; text-align: right;">
                 ${formatCurrency(order.total)}
@@ -370,43 +377,40 @@ export const getOrderEmailTemplate = (
       </td>
     </tr>`;
 
+  const vars = {
+    id: order.id,
+    customerName: order.customerName,
+    total: formatCurrency(order.total),
+    items: `${totalPieces} item${totalPieces === 1 ? "" : "s"}`,
+    artworkItems: `${totalPieces} artwork item${totalPieces === 1 ? "" : "s"}`,
+  };
+  const isAdmin = audience === "admin";
+
   return renderBrandEmailLayout({
-    preheader: `Order ${order.id} — ${totalPieces} artwork item${totalPieces === 1 ? "" : "s"} (${formatCurrency(order.total)})`,
-    eyebrow: audience === "admin" ? "New Order Request" : "Order Request Received",
-    heading:
-      audience === "admin"
-        ? "New artwork request"
-        : "Your artwork request is with us",
-    subheading: `Submitted ${formattedDate} (Dubai) · ${totalPieces} item${totalPieces === 1 ? "" : "s"}`,
+    preheader: fillText(orderEmail.preheader, vars),
+    eyebrow: isAdmin ? orderEmail.eyebrowAdmin : orderEmail.eyebrowClient,
+    heading: isAdmin ? orderEmail.headingAdmin : orderEmail.headingClient,
+    subheading: fillText(orderEmail.subheading, vars),
     audience,
     greetingName: order.customerName,
-    introHtml:
-      audience === "admin"
-        ? `A new artwork request (<strong>${escapeHtml(order.id)}</strong>) was placed by <strong>${escapeHtml(order.customerName)}</strong>.`
-        : "Thank you for selecting pieces from Sumaira Arts. Our studio is verifying artwork availability and bespoke framing/shipping options before confirming your order.",
+    introHtml: fillHtml(isAdmin ? orderEmail.introAdmin : orderEmail.introClient, vars),
     metrics: [
-      { label: "Order Reference", value: order.id },
-      { label: "Total Items", value: `${totalPieces} ${totalPieces === 1 ? "Piece" : "Pieces"}` },
-      { label: "Request Total", value: formatCurrency(order.total) },
+      { label: orderEmail.metricReference, value: order.id },
+      {
+        label: orderEmail.metricTotalItems,
+        value: `${totalPieces} ${totalPieces === 1 ? orderEmail.metricPieceSingular : orderEmail.metricPiecePlural}`,
+      },
+      { label: orderEmail.metricTotal, value: formatCurrency(order.total) },
     ],
-    sectionTitle: "Client & Delivery Details",
+    sectionTitle: orderEmail.sectionTitle,
     detailRows: [
-      ["Submitted At", `${escapeHtml(formattedDate)} (Dubai)`],
-      ["Customer Name", escapeHtml(order.customerName)],
-      [
-        "Email",
-        `<a href="mailto:${encodeURIComponent(order.email)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(order.email)}</a>`,
-      ],
-      [
-        "Mobile Number",
-        `<a href="tel:${escapeHtml(order.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(order.phoneNumber)}</a>`,
-      ],
+      [emailLabels.customerName, escapeHtml(order.customerName)],
+      [emailLabels.email, mailtoLink(order.email)],
+      [emailLabels.mobileNumber, telLink(order.phoneNumber)],
     ],
     middleHtml: itemsTableHtml,
-    replyToEmail: order.email,
-    nextStepsHtml:
-      "Your submission is a reservation enquiry — no payment has been charged yet. We will reach out shortly to confirm artwork availability, shipping timeline, and payment details.",
-    primaryLink: { label: "Browse Gallery", href: `${SITE_URL}/products` },
+    nextSteps: orderEmail.nextSteps,
+    primaryLink: { label: orderEmail.buttonLabel, href: `${SITE_URL}/products` },
   });
 };
 
@@ -416,14 +420,13 @@ export const getOrderEmailTemplate = (
 
 export const getEventBookingPlainText = (booking: EventBooking): string => {
   return [
-    `${booking.categoryTitle} Booking Request (${booking.bookingId})`,
+    fillText(eventEmail.plainTextTitle, { category: booking.categoryTitle, bookingId: booking.bookingId }),
     "",
-    `Submitted At: ${formatDubaiDateTime(booking.submittedAt)} (Dubai)`,
     "",
-    `Full Name: ${booking.name}`,
-    `Email: ${booking.email}`,
-    `Mobile Number: ${booking.phoneNumber}`,
-    `Event Category: ${booking.categoryTitle}`,
+    `${emailLabels.fullName}: ${booking.name}`,
+    `${emailLabels.email}: ${booking.email}`,
+    `${emailLabels.mobileNumber}: ${booking.phoneNumber}`,
+    `${eventEmail.rowCategory}: ${booking.categoryTitle}`,
   ].join("\n");
 };
 
@@ -431,41 +434,34 @@ export const getEventBookingEmailTemplate = (
   booking: EventBooking,
   audience: EmailAudience,
 ): string => {
-  const formattedSubmitted = formatDubaiDateTime(booking.submittedAt);
+  const isAdmin = audience === "admin";
+  const vars = {
+    category: booking.categoryTitle,
+    bookingId: booking.bookingId,
+    name: booking.name,
+  };
 
   return renderBrandEmailLayout({
-    preheader: `${booking.categoryTitle} (${booking.bookingId}) · ${booking.name}`,
-    eyebrow: "Live Event Activation",
-    heading: audience === "admin" ? "New live event request" : "Your event request is with us",
+    preheader: fillText(eventEmail.preheader, vars),
+    eyebrow: eventEmail.eyebrow,
+    heading: isAdmin ? eventEmail.headingAdmin : eventEmail.headingClient,
     subheading: booking.categoryTitle,
     audience,
     greetingName: booking.name,
-    introHtml:
-      audience === "admin"
-        ? `A new <strong>${escapeHtml(booking.categoryTitle)}</strong> request (<strong>${escapeHtml(booking.bookingId)}</strong>) was submitted.`
-        : `Thank you for requesting our <strong>${escapeHtml(booking.categoryTitle)}</strong> experience. Our live events team will reach out shortly to discuss your event date, setup, and customization details.`,
+    introHtml: fillHtml(isAdmin ? eventEmail.introAdmin : eventEmail.introClient, vars),
     metrics: [
-      { label: "Booking ID", value: booking.bookingId },
-      { label: "Event Category", value: booking.categoryTitle },
+      { label: eventEmail.metricBookingId, value: booking.bookingId },
+      { label: eventEmail.metricCategory, value: booking.categoryTitle },
     ],
-    sectionTitle: "Event & Client Details",
+    sectionTitle: eventEmail.sectionTitle,
     detailRows: [
-      ["Submitted At", `${escapeHtml(formattedSubmitted)} (Dubai)`],
-      ["Event Category", `<strong>${escapeHtml(booking.categoryTitle)}</strong>`],
-      ["Contact Name", escapeHtml(booking.name)],
-      [
-        "Email",
-        `<a href="mailto:${encodeURIComponent(booking.email)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(booking.email)}</a>`,
-      ],
-      [
-        "Mobile Number",
-        `<a href="tel:${escapeHtml(booking.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(booking.phoneNumber)}</a>`,
-      ],
+      [eventEmail.rowCategory, `<strong>${escapeHtml(booking.categoryTitle)}</strong>`],
+      [emailLabels.contactName, escapeHtml(booking.name)],
+      [emailLabels.email, mailtoLink(booking.email)],
+      [emailLabels.mobileNumber, telLink(booking.phoneNumber)],
     ],
-    replyToEmail: booking.email,
-    nextStepsHtml:
-      "Sumaira's live events team will contact you within 24 hours to confirm availability, setup timing, and any custom event requirements.",
-    primaryLink: { label: "View Live Events", href: `${SITE_URL}/live-events` },
+    nextSteps: eventEmail.nextSteps,
+    primaryLink: { label: eventEmail.buttonLabel, href: `${SITE_URL}/live-events` },
   });
 };
 
@@ -475,55 +471,47 @@ export const getEventBookingEmailTemplate = (
 
 export const getWorkshopBookingPlainText = (booking: WorkshopBooking): string =>
   [
-    `Calligraphy Workshop Booking Request (${booking.bookingId})`,
+    fillText(workshopEmail.plainTextTitle, { bookingId: booking.bookingId }),
     "",
-    `Submitted At: ${formatDubaiDateTime(booking.submittedAt)} (Dubai)`,
     "",
-    `Full Name: ${booking.name}`,
-    `Email: ${booking.email}`,
-    `Mobile Number: ${booking.phoneNumber}`,
-    `Workshop Session: ${booking.workshopFormat}`,
+    `${emailLabels.fullName}: ${booking.name}`,
+    `${emailLabels.email}: ${booking.email}`,
+    `${emailLabels.mobileNumber}: ${booking.phoneNumber}`,
+    `${workshopEmail.rowSession}: ${booking.workshopFormat}`,
   ].join("\n");
 
 export const getWorkshopBookingEmailTemplate = (
   booking: WorkshopBooking,
   audience: EmailAudience,
 ): string => {
-  const formattedSubmitted = formatDubaiDateTime(booking.submittedAt);
+  const isAdmin = audience === "admin";
+  const vars = {
+    format: booking.workshopFormat,
+    bookingId: booking.bookingId,
+    name: booking.name,
+  };
 
   return renderBrandEmailLayout({
-    preheader: `Workshop request ${booking.bookingId} — ${booking.workshopFormat}`,
-    eyebrow: "Calligraphy & Art Workshops",
-    heading: audience === "admin" ? "New workshop request" : "Your workshop request is with us",
+    preheader: fillText(workshopEmail.preheader, vars),
+    eyebrow: workshopEmail.eyebrow,
+    heading: isAdmin ? workshopEmail.headingAdmin : workshopEmail.headingClient,
     subheading: booking.workshopFormat,
     audience,
     greetingName: booking.name,
-    introHtml:
-      audience === "admin"
-        ? `A new workshop enquiry (<strong>${escapeHtml(booking.bookingId)}</strong>) was submitted.`
-        : `Thank you for requesting a calligraphy workshop with Sumaira Arts. Our studio will reach out shortly with upcoming session dates, timing, and material details.`,
+    introHtml: fillHtml(isAdmin ? workshopEmail.introAdmin : workshopEmail.introClient, vars),
     metrics: [
-      { label: "Booking ID", value: booking.bookingId },
-      { label: "Workshop Session", value: booking.workshopFormat },
+      { label: workshopEmail.metricBookingId, value: booking.bookingId },
+      { label: workshopEmail.metricSession, value: booking.workshopFormat },
     ],
-    sectionTitle: "Session & Client Details",
+    sectionTitle: workshopEmail.sectionTitle,
     detailRows: [
-      ["Submitted At", `${escapeHtml(formattedSubmitted)} (Dubai)`],
-      ["Workshop Session", `<strong>${escapeHtml(booking.workshopFormat)}</strong>`],
-      ["Contact Name", escapeHtml(booking.name)],
-      [
-        "Email",
-        `<a href="mailto:${encodeURIComponent(booking.email)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(booking.email)}</a>`,
-      ],
-      [
-        "Mobile Number",
-        `<a href="tel:${escapeHtml(booking.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(booking.phoneNumber)}</a>`,
-      ],
+      [workshopEmail.rowSession, `<strong>${escapeHtml(booking.workshopFormat)}</strong>`],
+      [emailLabels.contactName, escapeHtml(booking.name)],
+      [emailLabels.email, mailtoLink(booking.email)],
+      [emailLabels.mobileNumber, telLink(booking.phoneNumber)],
     ],
-    replyToEmail: booking.email,
-    nextStepsHtml:
-      "All traditional qalam pens, calligraphic inks, and canvases are prepared by our studio for in-person UAE sessions (or a curated supply list for online cohorts). We'll reply shortly to finalize your date.",
-    primaryLink: { label: "Explore Workshops", href: `${SITE_URL}/workshops` },
+    nextSteps: workshopEmail.nextSteps,
+    primaryLink: { label: workshopEmail.buttonLabel, href: `${SITE_URL}/workshops` },
   });
 };
 
@@ -533,53 +521,35 @@ export const getWorkshopBookingEmailTemplate = (
 
 export const getEnquiryPlainText = (enquiry: Enquiry): string =>
   [
-    "Sumaira Arts — Contact Us Enquiry",
+    enquiryEmail.plainTextTitle,
     "",
-    `Received At: ${formatDubaiDateTime(new Date())} (Dubai)`,
-    `Name: ${enquiry.name}`,
-    `Email: ${enquiry.email}`,
-    `Mobile Number: ${enquiry.phoneNumber}`,
+    `${emailLabels.fullName}: ${enquiry.name}`,
+    `${emailLabels.email}: ${enquiry.email}`,
+    `${emailLabels.mobileNumber}: ${enquiry.phoneNumber}`,
   ].join("\n");
 
 export const getEnquiryEmailTemplate = (
   enquiry: Enquiry,
   audience: EmailAudience = "admin",
 ): string => {
-  const receivedLabel = formatDubaiDateTime(new Date());
+  const isAdmin = audience === "admin";
+  const vars = { name: enquiry.name, email: enquiry.email };
 
   return renderBrandEmailLayout({
-    preheader:
-      audience === "admin"
-        ? `New Contact Us enquiry from ${enquiry.name} (${enquiry.email})`
-        : "Thank you for contacting Sumaira Arts Studio — we've received your enquiry",
-    eyebrow: "Contact Us Enquiry",
-    heading:
-      audience === "admin"
-        ? "New studio enquiry"
-        : "A conversation worth starting",
-    subheading: `Received ${receivedLabel} (Dubai) · Sumaira Arts Studio`,
+    preheader: fillText(isAdmin ? enquiryEmail.preheaderAdmin : enquiryEmail.preheaderClient, vars),
+    eyebrow: enquiryEmail.eyebrow,
+    heading: isAdmin ? enquiryEmail.headingAdmin : enquiryEmail.headingClient,
+    subheading: fillText(enquiryEmail.subheading, vars),
     audience,
     greetingName: enquiry.name,
-    introHtml:
-      audience === "admin"
-        ? `<strong>${escapeHtml(enquiry.name)}</strong> sent a new enquiry through the website.`
-        : "Thank you for writing to Sumaira Arts. Your contact details have been received by our studio in Dubai, and we will get back to you personally.",
-    sectionTitle: "Contact Details",
+    introHtml: fillHtml(isAdmin ? enquiryEmail.introAdmin : enquiryEmail.introClient, vars),
+    sectionTitle: enquiryEmail.sectionTitle,
     detailRows: [
-      ["Received At", `${escapeHtml(receivedLabel)} (Dubai)`],
-      ["Full Name", `<strong>${escapeHtml(enquiry.name)}</strong>`],
-      [
-        "Email",
-        `<a href="mailto:${encodeURIComponent(enquiry.email)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(enquiry.email)}</a>`,
-      ],
-      [
-        "Mobile Number",
-        `<a href="tel:${escapeHtml(enquiry.phoneNumber)}" style="color: #1b3a6b; text-decoration: none; font-weight: 600;">${escapeHtml(enquiry.phoneNumber)}</a>`,
-      ],
+      [emailLabels.fullName, `<strong>${escapeHtml(enquiry.name)}</strong>`],
+      [emailLabels.email, mailtoLink(enquiry.email)],
+      [emailLabels.mobileNumber, telLink(enquiry.phoneNumber)],
     ],
-    replyToEmail: enquiry.email,
-    nextStepsHtml:
-      "Whether you're commissioning a bespoke calligraphy canvas or planning a private gathering, Sumaira or a studio coordinator will follow up with you shortly.",
-    primaryLink: { label: "Visit Sumaira Arts", href: SITE_URL },
+    nextSteps: enquiryEmail.nextSteps,
+    primaryLink: { label: enquiryEmail.buttonLabel, href: SITE_URL },
   });
 };

@@ -1,16 +1,19 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   formatReferenceId,
-  nextClientSequence,
   resetServerSequences,
   resolveServerSequence,
-  syncClientSequence,
 } from "./reference-id";
 
 describe("Unified Global Reference ID Series", () => {
   beforeEach(() => {
     resetServerSequences();
-    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("increments one continuous global sequence per series across different customers", async () => {
@@ -67,11 +70,28 @@ describe("Unified Global Reference ID Series", () => {
     ).toBe("MOID-5664-SA-WRK-002");
   });
 
-  it("advances client localStorage sequence per series and syncs upward from server", () => {
-    expect(nextClientSequence("ORD")).toBe(1);
-    expect(nextClientSequence("ORD")).toBe(2);
-    expect(nextClientSequence("WRK")).toBe(1);
-    syncClientSequence("ORD", 5);
-    expect(nextClientSequence("ORD")).toBe(6);
+  it("uses an atomic persistent counter when the store is configured", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://kv.example.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
+    let counter = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ result: ++counter }), { status: 200 })),
+    );
+
+    expect(await resolveServerSequence("ORD")).toBe(1);
+    expect(await resolveServerSequence("ORD")).toBe(2);
+    expect(await resolveServerSequence("ORD")).toBe(3);
+  });
+
+  it("never repeats a number when the store is unreachable", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://kv.example.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("down", { status: 503 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const seen = new Set<number>();
+    for (let i = 0; i < 25; i += 1) seen.add(await resolveServerSequence("ORD"));
+    expect(seen.size).toBe(25);
   });
 });

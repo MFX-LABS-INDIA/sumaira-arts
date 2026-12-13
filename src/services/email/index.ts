@@ -14,6 +14,8 @@ import {
   getWorkshopBookingEmailTemplate,
   getWorkshopBookingPlainText,
 } from "./templates";
+import { emailBrand, enquiryEmail, eventEmail, orderEmail, workshopEmail } from "@/data/email-content";
+import { fillText } from "./fill";
 
 class EmailService {
   private transporter: Transporter | null = null;
@@ -48,7 +50,7 @@ class EmailService {
 
   private getSenderIdentity() {
     const fromName = sanitizeEmailHeader(
-      process.env.SMTP_FROM_NAME || "Sumaira Arts Studio",
+      process.env.SMTP_FROM_NAME || emailBrand.name,
       80,
     ).replace(/"/g, "");
     const fromEmail = sanitizeEmailHeader(
@@ -93,7 +95,7 @@ class EmailService {
         to: safeEmail,
         replyTo: adminEmail,
         subject: sanitizeEmailHeader(
-          `Order ID ${safeOrderId} - Artwork Request Received | Sumaira Arts`,
+          fillText(orderEmail.clientSubject, { id: safeOrderId }),
         ),
         html: getOrderEmailTemplate(order, "client"),
         text: getOrderPlainText(order),
@@ -107,7 +109,7 @@ class EmailService {
             bcc: bccEmails,
             replyTo: safeEmail,
             subject: sanitizeEmailHeader(
-              `New Artwork Order (${safeOrderId}) — ${safeCustomerName} | Sumaira Arts`,
+              fillText(orderEmail.adminSubject, { id: safeOrderId, customerName: safeCustomerName }),
             ),
             html: getOrderEmailTemplate(order, "admin"),
             text: getOrderPlainText(order),
@@ -144,7 +146,7 @@ class EmailService {
       bcc: bccEmails,
       replyTo: safeEmail,
       subject: sanitizeEmailHeader(
-        `New Contact Us Enquiry — ${safeName} | Sumaira Arts`,
+        fillText(enquiryEmail.adminSubject, { name: safeName }),
       ),
       html: getEnquiryEmailTemplate(enquiry, "admin"),
       text: getEnquiryPlainText(enquiry),
@@ -155,7 +157,7 @@ class EmailService {
         from: `"${fromName}" <${fromEmail}>`,
         to: safeEmail,
         replyTo: adminEmail,
-        subject: "Enquiry Received | Sumaira Arts Studio",
+        subject: enquiryEmail.clientSubject,
         html: getEnquiryEmailTemplate(enquiry, "client"),
         text: getEnquiryPlainText(enquiry),
       });
@@ -184,7 +186,7 @@ class EmailService {
       bcc: bccEmails,
       replyTo: safeEmail,
       subject: sanitizeEmailHeader(
-        `New ${safeCategory} Request (${safeBookingId}) | Sumaira Arts`,
+        fillText(eventEmail.adminSubject, { category: safeCategory, bookingId: safeBookingId }),
       ),
       html: getEventBookingEmailTemplate(booking, "admin"),
       text: getEventBookingPlainText(booking),
@@ -196,7 +198,7 @@ class EmailService {
         to: safeEmail,
         replyTo: adminEmail,
         subject: sanitizeEmailHeader(
-          `${safeCategory} Request Received (${safeBookingId}) | Sumaira Arts`,
+          fillText(eventEmail.clientSubject, { category: safeCategory, bookingId: safeBookingId }),
         ),
         html: getEventBookingEmailTemplate(booking, "client"),
         text: getEventBookingPlainText(booking),
@@ -226,7 +228,7 @@ class EmailService {
       bcc: bccEmails,
       replyTo: safeEmail,
       subject: sanitizeEmailHeader(
-        `New Workshop Booking (${safeBookingId}) — ${safeFormat} | Sumaira Arts`,
+        fillText(workshopEmail.adminSubject, { bookingId: safeBookingId, format: safeFormat }),
       ),
       html: getWorkshopBookingEmailTemplate(booking, "admin"),
       text: getWorkshopBookingPlainText(booking),
@@ -238,7 +240,7 @@ class EmailService {
         to: safeEmail,
         replyTo: adminEmail,
         subject: sanitizeEmailHeader(
-          `Workshop Booking Request Received (${safeBookingId}) | Sumaira Arts`,
+          fillText(workshopEmail.clientSubject, { bookingId: safeBookingId }),
         ),
         html: getWorkshopBookingEmailTemplate(booking, "client"),
         text: getWorkshopBookingPlainText(booking),
