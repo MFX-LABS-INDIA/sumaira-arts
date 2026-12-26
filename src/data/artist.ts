@@ -30,6 +30,10 @@ export interface PressFeature {
   publication: string;
   domain: string;
   type: "Interview" | "Feature" | "Spotlight";
+  logo: string;
+  logoStyle: "icon" | "wordmark";
+  thumbnail: string;
+  thumbnailAlt: string;
   title: string;
   excerpt: string;
   url: string;
@@ -224,6 +228,10 @@ export const artist = {
       publication: "Bayt Al Fann",
       domain: "baytalfann.com",
       type: "Interview",
+      logo: "/assets/images/press/bayt-al-fann.jpg",
+      logoStyle: "icon",
+      thumbnail: "/assets/images/press/bayt-al-fann-thumb.jpg",
+      thumbnailAlt: "Digital Arabic calligraphy artwork on tablet featured on Bayt Al Fann",
       title: "Modern Calligraphy by Sumaira Mohammed Ashik",
       excerpt:
         "An in-depth interview exploring her metallic-textured abstracts, traditional Arabic scripts, World Art Dubai showcase, and Homebox GCC collaboration.",
@@ -234,6 +242,10 @@ export const artist = {
       publication: "Madhyamam",
       domain: "madhyamam.com",
       type: "Feature",
+      logo: "/assets/images/press/madhyamam.png",
+      logoStyle: "wordmark",
+      thumbnail: "/assets/images/artist/exhibition-world-art-dubai.webp",
+      thumbnailAlt: "Sumaira Mohammed Ashik at her World Art Dubai exhibition stand",
       title: "Carving a Path in Arabic Calligraphy",
       excerpt:
         "A lifestyle profile tracing Sumaira's journey from engineering to becoming a recognized UAE-based Arabic calligraphy artist, exhibitor, and certified trainer.",
@@ -244,6 +256,10 @@ export const artist = {
       publication: "Magzoid",
       domain: "magzoid.com",
       type: "Spotlight",
+      logo: "/assets/images/press/magzoid.png",
+      logoStyle: "icon",
+      thumbnail: "/assets/images/press/magzoid-thumb.jpg",
+      thumbnailAlt: "Sumaira Mohammed Ashik painting a textured Arabic calligraphy canvas featured on Magzoid",
       title: "Metallic Textured Abstract Art by Sumaira",
       excerpt:
         "A feature highlighting her signature blend of 3D modeling paste relief, metallic accents, and contemporary Arabic calligraphy across fine art and interiors.",

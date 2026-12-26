@@ -95,18 +95,18 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Section id="timeline" tone="ice">
+      <Section id="press" tone="ice">
         <Container>
           <Reveal>
-            <RecognitionTimeline milestones={artist.milestones} />
+            <PressFeatures items={artist.pressFeatures} />
           </Reveal>
         </Container>
       </Section>
 
-      <Section id="press" tone="white">
+      <Section id="timeline" tone="white">
         <Container>
           <Reveal>
-            <PressFeatures items={artist.pressFeatures} />
+            <RecognitionTimeline milestones={artist.milestones} />
           </Reveal>
         </Container>
       </Section>
