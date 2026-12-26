@@ -25,6 +25,16 @@ export interface StudioCraftStep {
   description: string;
 }
 
+export interface PressFeature {
+  id: string;
+  publication: string;
+  domain: string;
+  type: "Interview" | "Feature" | "Spotlight";
+  title: string;
+  excerpt: string;
+  url: string;
+}
+
 export const artist = {
   name: "Sumaira Mohammed Ashik",
   role: "Abstract Calligraphy Artist & Product Designer",
@@ -32,7 +42,7 @@ export const artist = {
   title: "Where Heritage Meets Contemporary Expression",
   tagline: "Bridging architectural geometry, metallic textures, and timeless Arabic calligraphy.",
   bio: [
-    "Sumaira Mohammed Ashik is a Dubai-based abstract calligraphy artist and commercial product designer who moved to the United Arab Emirates from India over 8 years ago. Over nearly a decade in Dubai, she has cultivated an internationally recognized artistic signature characterized by a bold synthesis of metallic textured abstracts and contemporary Arabic script.",
+    "Sumaira Mohammed Ashik is a Dubai-based abstract calligraphy artist and commercial product designer who moved to the United Arab Emirates from India over 13 years ago. Over more than a decade in Dubai, she has cultivated an internationally recognized artistic signature characterized by a bold synthesis of metallic textured abstracts and contemporary Arabic script.",
     "Using modeling paste, palette knives, and heavy-grade paint scrapers, Sumaira sculpts multi-dimensional layers with striking contrast. Her creations range from minimal fluid abstracts to deeply layered mixed-media canvases that bring a tactile 3D perspective to traditional lettering.",
     "Her mastery extends from gallery walls to commercial interior lifestyle decor. Sumaira collaborated with Landmark Group's Homebox across the GCC, designing over a hundred digital calligraphy dining & home décor pieces featured across 37 stores throughout the UAE and Gulf region.",
   ],
@@ -41,10 +51,10 @@ export const artist = {
   belief:
     "Art should not simply fill a wall. It should create atmosphere, express personality and become part of the story of a space.",
   stats: [
-    { value: "08+", label: "Years in Dubai" },
-    { value: "37+", label: "GCC Stores" },
+    { value: "13+", label: "Years in Dubai" },
+    { value: "300+", label: "Live Event Services" },
+    { value: "50+", label: "Masterclasses & Workshops" },
     { value: "100+", label: "Products Designed" },
-    { value: "20+", label: "Masterclasses" },
   ],
   craftSteps: [
     {
@@ -98,7 +108,7 @@ export const artist = {
       title: "The Workshop Dubai, Jumeirah",
       category: "Workshop",
       description:
-        "Resident calligraphy and mixed-media tutor, leading 15+ hands-on masterclasses in abstract texture building and Arabic script.",
+        "Resident calligraphy and mixed-media tutor, leading 50+ hands-on masterclasses and workshops in abstract texture building and Arabic script.",
       highlight: "Resident Masterclass Tutor",
     },
     {
@@ -172,7 +182,7 @@ export const artist = {
       description:
         "As resident tutor at one of Dubai's most celebrated boutique design hubs, Sumaira has trained hundreds of students in modern Arabic letterforms, knife techniques, and fluid color layering.",
       details: [
-        "Conducted 20+ specialized masterclasses",
+        "Conducted 50+ specialized masterclasses & workshops",
         "Covers modeling paste sculpting, 24K gold foil application & stroke composition",
         "Special Ramadan masterclasses hosted for 50+ students in fitness and corporate settings",
       ],
@@ -208,6 +218,38 @@ export const artist = {
       ],
     },
   ] satisfies ArchiveStory[],
+  pressFeatures: [
+    {
+      id: "bayt-al-fann",
+      publication: "Bayt Al Fann",
+      domain: "baytalfann.com",
+      type: "Interview",
+      title: "Modern Calligraphy by Sumaira Mohammed Ashik",
+      excerpt:
+        "An in-depth interview exploring her metallic-textured abstracts, traditional Arabic scripts, World Art Dubai showcase, and Homebox GCC collaboration.",
+      url: "https://www.baytalfann.com/post/modern-calligraphy-sumaira-mohammed-ashik",
+    },
+    {
+      id: "madhyamam",
+      publication: "Madhyamam",
+      domain: "madhyamam.com",
+      type: "Feature",
+      title: "Carving a Path in Arabic Calligraphy",
+      excerpt:
+        "A lifestyle profile tracing Sumaira's journey from engineering to becoming a recognized UAE-based Arabic calligraphy artist, exhibitor, and certified trainer.",
+      url: "https://www.madhyamam.com/lifestyle/trends/arabic-calligraphy-1181876",
+    },
+    {
+      id: "magzoid",
+      publication: "Magzoid",
+      domain: "magzoid.com",
+      type: "Spotlight",
+      title: "Metallic Textured Abstract Art by Sumaira",
+      excerpt:
+        "A feature highlighting her signature blend of 3D modeling paste relief, metallic accents, and contemporary Arabic calligraphy across fine art and interiors.",
+      url: "https://magzoid.com/metallic-textured-abstract-art-by-sumaira/",
+    },
+  ] satisfies PressFeature[],
   cta: { label: "Explore Her Story & Works", href: "/about" } satisfies Cta,
   gallery: [
     {

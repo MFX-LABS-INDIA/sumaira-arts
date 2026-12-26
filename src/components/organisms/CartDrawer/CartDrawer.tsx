@@ -138,9 +138,9 @@ export function CartDrawer() {
         {cart.length > 0 && (
           <div className="border-t border-light bg-ice/30 p-6">
             <div className="mb-4 space-y-2">
-              <div className="flex justify-between text-xs text-steel">
+              <div className="flex justify-between gap-3 text-xs text-steel">
                 <span>Shipping</span>
-                <span>Calculated at checkout</span>
+                <span className="text-right font-medium text-brand">Free in UAE · Extra outside UAE</span>
               </div>
               <div className="flex justify-between text-base font-semibold text-deep">
                 <span>Subtotal</span>

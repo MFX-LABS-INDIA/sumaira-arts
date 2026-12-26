@@ -19,13 +19,13 @@ export function Footer() {
   return (
     <footer id="contact" className="scroll-mt-19 border-t border-white/10 bg-deep text-soft">
       <Container className="py-10 sm:py-16 md:py-20">
-        <div className="grid gap-8 sm:gap-14 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-4">
+        <div className="grid gap-8 sm:gap-14 md:grid-cols-12 md:gap-10">
+          <div className="md:col-span-4">
             <Logo tone="dark" />
             <p className="mt-4 sm:mt-7 max-w-sm text-xs sm:text-sm leading-relaxed">{site.statement}</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-y-12 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-y-12 md:col-span-8">
             {footerNav.map((group) => (
               <nav key={group.title} aria-label={group.title}>
                 <h3 className={columnTitle}>{group.title}</h3>

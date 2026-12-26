@@ -12,8 +12,8 @@ export function FounderBlock() {
   return (
     <Section id="artist" tone="white">
       <Container>
-        <div className="grid items-center gap-6 sm:gap-9 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="relative mx-auto aspect-[16/11] sm:aspect-[4/5] w-full max-w-sm overflow-hidden rounded-card bg-ice lg:mx-0 lg:max-w-md">
+        <div className="grid items-center gap-6 sm:gap-9 md:grid-cols-[minmax(0,.85fr)_minmax(0,1fr)] md:gap-10 lg:gap-16">
+          <div className="relative mx-auto aspect-[16/11] sm:aspect-[4/5] w-full max-w-sm overflow-hidden rounded-card bg-ice md:mx-0 md:max-w-none lg:max-w-md">
             <SkeletonImage
               src={portrait.image}
               alt={portrait.alt}

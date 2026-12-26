@@ -74,7 +74,7 @@ export const orderEmail = {
   itemQuantity: "Quantity:",
   totalLabel: "Request Total",
   nextSteps:
-    "Your request is a reservation enquiry — no payment has been charged yet. We will reach out shortly to confirm artwork availability, shipping timeline, and payment details.",
+    "No payment has been charged yet. Free UAE delivery; international shipping is extra. We will confirm availability, final shipping, and payment details shortly.",
   buttonLabel: "Browse Gallery",
   plainTextTitle: "Sumaira Arts — Artwork Request",
   plainTextSelected: "Selected Artworks:",

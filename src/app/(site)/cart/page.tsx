@@ -5,7 +5,7 @@ import { SkeletonImage } from "@/components/atoms/SkeletonImage";
 import { CartPageSkeleton } from "@/components/molecules/PageSkeletons";
 import { containerClassName } from "@/components/atoms/Container";
 import Link from "next/link";
-import { Trash2, ArrowRight, ShieldCheck, Truck, Sparkles } from "lucide-react";
+import { Trash2, ArrowRight, Truck, Sparkles } from "lucide-react";
 import { QuantityStepper } from "@/components/atoms/QuantityStepper";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { removeFromCart, updateQuantity, clearCart } from "@/store/cartSlice";
@@ -81,9 +81,9 @@ export default function CartPage() {
           </button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-6 lg:grid-cols-3 lg:gap-8">
           {/* Items list */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="space-y-4 md:col-span-7 lg:col-span-2">
             {cart.map((item) => (
               <div
                 key={item.id}
@@ -144,38 +144,25 @@ export default function CartPage() {
               </div>
             ))}
 
-            {/* Studio Guarantee Banner */}
+            {/* Delivery Notice Banner */}
             <div className="mt-6 rounded-card border border-light bg-ice/40 p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex items-start gap-3">
-                  <Truck className="h-5 w-5 text-brand shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-deep">
-                      White Glove Insured Courier
-                    </h3>
-                    <p className="text-xs text-steel mt-0.5">
-                      Museum-grade custom crating ensures your artwork arrives in immaculate condition.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="h-5 w-5 text-brand shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-deep">
-                      Certificate of Authenticity
-                    </h3>
-                    <p className="text-xs text-steel mt-0.5">
-                      Each piece is signed by the artist and registered in the Sumaira Arts archive.
-                    </p>
-                  </div>
+              <div className="flex items-start gap-3">
+                <Truck className="h-5 w-5 text-brand shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-deep">
+                    Delivery &amp; Shipping
+                  </h3>
+                  <p className="text-xs text-steel mt-0.5">
+                    Free UAE delivery. Extra shipping applies internationally.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Order Summary */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-28 rounded-card border border-light bg-white p-6">
+          <div className="md:col-span-5 lg:col-span-1">
+            <div className="sticky top-28 rounded-card border border-light bg-white p-6 md:p-5 lg:p-6">
               <h2 className="font-serif text-xl font-light text-deep border-b border-light pb-4">
                 Order Summary
               </h2>
@@ -185,13 +172,9 @@ export default function CartPage() {
                   <span>Artworks Subtotal</span>
                   <span className="font-medium text-deep">{formatPrice(cartTotal)}</span>
                 </div>
-                <div className="flex justify-between text-steel">
+                <div className="flex justify-between gap-3 text-steel">
                   <span>Shipping & Handling</span>
-                  <span className="text-brand font-medium">Complimentary</span>
-                </div>
-                <div className="flex justify-between text-steel">
-                  <span>Certificate of Authenticity</span>
-                  <span className="text-brand font-medium">Included</span>
+                  <span className="text-right text-xs font-medium text-brand">Free in UAE · Extra outside UAE</span>
                 </div>
                 <div className="border-t border-light pt-4 flex justify-between items-baseline">
                   <span className="font-semibold text-deep">Estimated Total</span>

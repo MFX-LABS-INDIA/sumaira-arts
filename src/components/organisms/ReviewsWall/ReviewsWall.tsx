@@ -64,7 +64,7 @@ export function ReviewsWall() {
           className="no-scrollbar -mx-5 mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-5 px-5 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:mt-16 md:px-0"
         >
           {reviews.map((review) => (
-            <figure key={review.id} className="flex w-[82vw] max-w-96 shrink-0 snap-start flex-col rounded-card border border-light bg-white p-6 sm:p-7 md:w-[calc((100%-3rem)/3)] md:max-w-none">
+            <figure key={review.id} className="flex w-[82vw] max-w-96 shrink-0 snap-start flex-col rounded-card border border-light bg-white p-6 sm:p-7 md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand font-mono text-xs font-bold text-white">{review.avatar}</span>
                 <figcaption><p className="font-medium text-deep">{review.name}</p><p className="mt-0.5 text-xs text-steel">{review.date}</p></figcaption>

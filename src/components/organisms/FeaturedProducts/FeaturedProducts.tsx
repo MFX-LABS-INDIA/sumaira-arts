@@ -45,11 +45,11 @@ export function FeaturedProducts() {
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
                   />
                 </div>
-                <div className="flex flex-1 flex-col p-4 sm:p-5 lg:p-6">
+                <div className="flex flex-1 flex-col p-4 sm:p-5 md:p-4 lg:p-6">
                   <p className="text-[10px] sm:text-xs font-medium uppercase leading-tight sm:leading-5 tracking-wider text-steel sm:min-h-10">
                     {formatCategoryLabel(product.category)}
                   </p>
-                  <h3 className="mt-1 sm:mt-2 text-base sm:text-xl font-medium leading-snug tracking-tight text-deep">
+                  <h3 className="mt-1 sm:mt-2 text-base sm:text-xl md:text-lg lg:text-xl font-medium leading-snug tracking-tight text-deep">
                     {product.title}
                   </h3>
                   <div className="mt-auto pt-3 sm:pt-6">

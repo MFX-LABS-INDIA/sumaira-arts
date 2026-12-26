@@ -13,6 +13,7 @@ import {
   Maximize2,
   Palette,
   Frame,
+  Truck,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addToCart, selectArtworkQuantity } from "@/store/cartSlice";
@@ -251,7 +252,10 @@ export function ProductDetailsClient({ product }: { product: StoreProduct }) {
                   )}
                 </button>
               </div>
-                <p className="mt-2 text-center text-xs text-steel sm:mt-3">Complimentary insured delivery and certificate of authenticity included.</p>
+                <p className="mt-3 flex items-start gap-2 text-left text-xs text-steel sm:mt-4">
+                  <Truck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                  <span>Free UAE delivery. Extra shipping applies internationally.</span>
+                </p>
               </div>
 
             </div>

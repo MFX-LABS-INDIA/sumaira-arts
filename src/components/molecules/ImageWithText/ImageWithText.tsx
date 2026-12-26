@@ -44,7 +44,7 @@ export function ImageWithText({
   );
 
   return (
-    <div className={`grid items-center gap-10 lg:gap-16 ${isReversed ? "lg:grid-cols-[2fr_3fr]" : "lg:grid-cols-[3fr_2fr]"}`}>
+    <div className={`grid items-center gap-10 md:gap-10 lg:gap-16 ${isReversed ? "md:grid-cols-[2fr_3fr]" : "md:grid-cols-[3fr_2fr]"}`}>
       {isReversed ? [text, media] : [media, text]}
     </div>
   );

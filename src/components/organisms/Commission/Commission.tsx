@@ -11,7 +11,7 @@ export function Commission() {
     <Section id="commission" tone="ice">
       <Container>
         <div className="overflow-hidden rounded-card border border-light bg-white sm:rounded-card">
-          <div className="grid lg:grid-cols-2">
+          <div className="grid md:grid-cols-2">
             <div className="relative bg-light p-2 sm:p-3 lg:p-4">
               <ArtImage
                 art={commission.art}
@@ -19,11 +19,11 @@ export function Commission() {
                 src={commission.image}
                 alt={commission.alt}
                 sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw"
-                className="aspect-[16/9] md:aspect-landscape lg:aspect-auto lg:h-full lg:min-h-[28rem]"
+                className="aspect-[16/9] md:aspect-auto md:h-full lg:h-full lg:min-h-[28rem]"
               />
             </div>
 
-            <div className="flex flex-col justify-center p-4 sm:p-6 md:p-10 lg:p-12">
+            <div className="flex flex-col justify-center p-4 sm:p-6 md:p-8 lg:p-12">
               <Eyebrow>{commission.eyebrow}</Eyebrow>
               <h2 className={`${headingClass} mt-2 sm:mt-3 md:mt-4 max-w-md text-deep text-balance`}>
                 {commission.title}
@@ -52,7 +52,7 @@ export function Commission() {
             {commission.steps.map((step) => (
               <li
                 key={step.number}
-                className="w-[78%] min-w-[230px] max-w-[280px] shrink-0 snap-start rounded-card border border-light bg-ice/35 p-3.5 sm:w-[46%] sm:max-w-[300px] md:w-auto md:min-w-0 md:max-w-none md:rounded-none md:border-0 md:border-e md:bg-transparent md:p-8 md:last:border-e-0"
+                className="w-[78%] min-w-[230px] max-w-[280px] shrink-0 snap-start rounded-card border border-light bg-ice/35 p-3.5 sm:w-[46%] sm:max-w-[300px] md:w-auto md:min-w-0 md:max-w-none md:rounded-none md:border-0 md:border-e md:bg-transparent md:p-5 lg:p-8 md:last:border-e-0"
               >
                 <div className="flex items-center gap-3">
                   <span

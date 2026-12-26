@@ -41,7 +41,7 @@ export const liveEventsData = {
     imageAlt:
       "Sumaira Mohammed Ashik performing live calligraphy and engraving at a UAE activation podium",
     highlights: [
-      { value: "Licensed", label: "UAE Calligraphy Artist" },
+      { value: "300+", label: "Live Event Services" },
       { value: "35+", label: "Global & Regional Brands" },
       { value: "EN & AR", label: "Bilingual Script Artistry" },
       {

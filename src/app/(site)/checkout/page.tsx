@@ -189,9 +189,9 @@ export default function CheckoutPage() {
           Artwork Request
         </h1>
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-6 lg:grid-cols-3 lg:gap-8">
           {/* Checkout Form */}
-          <div className="lg:col-span-2">
+          <div className="md:col-span-7 lg:col-span-2">
             <form
               id="checkout-form"
               onSubmit={handleSubmit}
@@ -314,8 +314,8 @@ export default function CheckoutPage() {
           </div>
 
           {/* Right Summary Column */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-28 rounded-card border border-light bg-white p-6">
+          <div className="md:col-span-5 lg:col-span-1">
+            <div className="sticky top-28 rounded-card border border-light bg-white p-6 md:p-5 lg:p-6">
               <h2 className="font-serif text-lg font-light text-deep border-b border-light pb-4">
                 Selected Pieces ({cartItemCount})
               </h2>
@@ -351,7 +351,7 @@ export default function CheckoutPage() {
               <div className="mt-6 flex items-start gap-2.5 rounded-control bg-ice/60 p-3 text-[11px] text-steel">
                 <ShieldCheck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
                 <span>
-                  Our studio will review availability and contact you to confirm your request. No purchase is confirmed at this stage.
+                  Free UAE delivery; international shipping extra. We&apos;ll confirm final cost and availability before purchase.
                 </span>
               </div>
             </div>

@@ -35,8 +35,8 @@ export function WorkshopsView() {
       {/* Hero */}
       <Section id="workshops-hero" tone="ice" className="overflow-hidden py-6 sm:py-10 lg:py-16">
         <Container>
-          <div className="grid grid-cols-1 gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-5">
-            <div className="min-w-0 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end">
+          <div className="grid grid-cols-1 gap-5 sm:gap-7 md:grid-cols-12 md:gap-x-8 md:gap-y-4 lg:gap-x-12 lg:gap-y-5">
+            <div className="min-w-0 md:col-span-6 md:col-start-1 md:row-start-1 md:self-end">
               <Reveal>
                 <Eyebrow>{hero.eyebrow}</Eyebrow>
                 <h1 className="mt-3 max-w-2xl font-serif text-[1.85rem] font-light leading-[1.12] tracking-tight text-deep text-balance sm:mt-4 sm:text-4xl lg:text-[3.25rem]">
@@ -45,7 +45,7 @@ export function WorkshopsView() {
               </Reveal>
             </div>
 
-            <Reveal delay={150} className="min-w-0 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-center">
+            <Reveal delay={150} className="min-w-0 md:col-span-6 md:col-start-7 md:row-span-2 md:row-start-1 md:self-center">
               <figure className="relative mx-auto w-full max-w-xl">
                 <div
                   className="pointer-events-none absolute -inset-3 hidden rounded-card border border-soft/70 sm:block"
@@ -85,7 +85,7 @@ export function WorkshopsView() {
               </figure>
             </Reveal>
 
-            <div className="min-w-0 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start">
+            <div className="min-w-0 md:col-span-6 md:col-start-1 md:row-start-2 md:self-start">
               <Reveal delay={100}>
                 <p className="max-w-xl text-sm leading-relaxed text-steel sm:text-base sm:leading-7">
                   {hero.description}

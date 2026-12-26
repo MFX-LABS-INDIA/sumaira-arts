@@ -7,6 +7,7 @@ import { Reveal } from "@/components/atoms/Reveal";
 import { artist } from "@/data/artist";
 import { InteractiveArchive } from "@/components/organisms/InteractiveArchive";
 import { RecognitionTimeline } from "@/components/organisms/RecognitionTimeline";
+import { PressFeatures } from "@/components/organisms/PressFeatures";
 import { StudioTechnique } from "@/components/organisms/StudioTechnique";
 import { ArtistFounderHero } from "@/components/organisms/ArtistFounderHero";
 import { AboutMobileStickyBar } from "@/components/molecules/AboutMobileStickyBar";
@@ -24,8 +25,8 @@ export default function AboutPage() {
 
       <Section id="story" tone="white" className="py-8 sm:py-10 lg:py-16">
         <Container>
-          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12">
-            <Reveal className="lg:col-span-6">
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-12 md:gap-8 lg:gap-12">
+            <Reveal className="md:col-span-6">
               <Eyebrow>{artist.eyebrow}</Eyebrow>
               <h2 className={`${headingClass} mt-2.5 text-deep sm:mt-3`}>
                 A story told through script and texture
@@ -37,7 +38,7 @@ export default function AboutPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={120} className="lg:col-span-6">
+            <Reveal delay={120} className="md:col-span-6">
               <div className="flex h-full flex-col rounded-card border border-light bg-ice/60 p-5 sm:p-6 md:p-8">
                 <Eyebrow>Guiding Philosophy</Eyebrow>
                 <p className="mt-3 text-sm leading-relaxed text-steel sm:mt-3.5 sm:text-base sm:leading-7">
@@ -98,6 +99,14 @@ export default function AboutPage() {
         <Container>
           <Reveal>
             <RecognitionTimeline milestones={artist.milestones} />
+          </Reveal>
+        </Container>
+      </Section>
+
+      <Section id="press" tone="white">
+        <Container>
+          <Reveal>
+            <PressFeatures items={artist.pressFeatures} />
           </Reveal>
         </Container>
       </Section>
